@@ -275,7 +275,7 @@ function phoneNet(onMsg,onStatus){
 /* host: state sync */
 const CID={};let syT=0;
 function buildV(pid){const nowMs=Date.now(),st=singTeam(),s=GS.cur&&songById(GS.cur),gm=GS.ph==='g'&&GS.g&&GAMES[GS.g.id];
- return{locked:!!GS.locked,pend:pid===GS.admin?Object.values(GS.pend||{}).map(q=>({id:q.id,name:q.name,av:q.av})):[],ph:GS.ph,r:GS.r,admin:GS.admin,ps:GS.ps,acts:actions(),pg:GS.paused?GS.pg:null,g:gm?Object.assign({id:GS.g.id,tl:tLeft(),td:GS.g.tDur||0},gm.pv(GS.g,pid)):null,
+ return{ph:GS.ph,r:GS.r,admin:GS.admin,ps:GS.ps,acts:actions(),pg:GS.paused?GS.pg:null,g:gm?Object.assign({id:GS.g.id,tl:tLeft(),td:GS.g.tDur||0},gm.pv(GS.g,pid)):null,
   players:Object.values(GS.players).map(p=>({pid:p.pid,name:p.name,team:p.team,on:!!p.on,av:p.av||0})),
   teams:GS.teams.map(t=>({id:t.id,name:t.name,members:t.members,score:t.score})),reqs:GS.reqs,
   rb:GS.ph==='rebus'?{ph:RB.ph,rid:RB.rid,cont:contenders(),bt:RB.bt,bp:RB.bp,win:RB.win,lock:Object.fromEntries(Object.entries(RB.lock).map(([k,v])=>[k,v-nowMs]).filter(x=>x[1]>0)),songs:freeSongs().map(x=>({id:x.id,title:x.title,artist:x.artist}))}:null,
@@ -286,10 +286,10 @@ function changed(){gsave();render();sync()}
 function onMsg(cid,m){if(!m||typeof m!=='object')return;
  if(m.t==='hello'){const id=String(m.pid||'').replace(/[^a-z0-9]/gi,'').slice(0,24),name=String(m.name||'').trim().slice(0,20)||'Игрок';if(!id)return;
   GS.ban=GS.ban||{};GS.pend=GS.pend||{};if(GS.ban[id]){NET.send(cid,{t:'deny',why:'ban'});return}
-  if(!GS.players[id]){if(GS.locked){NET.send(cid,{t:'deny',why:'locked'});return}
-   if(S.pass&&String(m.pass||'').trim().toLowerCase()!==String(S.pass).trim().toLowerCase()){NET.send(cid,{t:'deny',why:'pass'});return}
-   if(S.lobby==='approve'){GS.pend[id]={id,name,av:Math.max(0,Math.min(AV.length-1,(+m.av)|0)),cid};NET.send(cid,{t:'wait'});changed();return}}CID[cid]=id;
-  const p=GS.players[id]||(GS.players[id]={pid:id,name,team:null});p.name=name;p.av=Math.max(0,Math.min(AV.length-1,(+m.av)|0));p.on=true;p.cid=cid;SENT[id]=new Set();changed();return}
+  const sec=String(m.sec||'').slice(0,40);
+  if(GS.players[id]){if(GS.players[id].sec&&GS.players[id].sec!==sec){NET.send(cid,{t:'deny',why:'taken'});return}}
+  else if(S.pass&&String(m.pass||'').trim().toLowerCase()!==String(S.pass).trim().toLowerCase()){NET.send(cid,{t:'deny',why:'pass'});return}CID[cid]=id;
+  const p=GS.players[id]||(GS.players[id]={pid:id,name,team:null});p.name=name;if(!p.sec&&sec)p.sec=sec;p.av=Math.max(0,Math.min(AV.length-1,(+m.av)|0));p.on=true;p.cid=cid;SENT[id]=new Set();changed();return}
  const pid=CID[cid],me=pid&&GS.players[pid];if(!me)return;
  switch(m.t){
   case 'cmd':if(pid===GS.admin)doCmd(String(m.c),m.a);return;
@@ -311,8 +311,7 @@ function onGone(cid){const pid=CID[cid];if(pid&&GS.players[pid]&&GS.players[pid]
 
 /* host: flow */
 function actions(){const A=[],ph=GS.ph;
- if(ph==='lobby'){A.push(['start','🎮 Игры ▶','gold']);A.push(['lock',GS.locked?'🔓 Открыть лобби':'🔒 Закрыть лобби',''])}
- if(Object.keys(GS.pend||{}).length)A.push(['admitAll','✓ Впустить всех ожидающих ('+Object.keys(GS.pend).length+')','ok']);
+ if(ph==='lobby')A.push(['start','🎮 Игры ▶','gold']);
  if(ph==='menu'){if(GS.paused)A.push(['resume','Продолжить: '+gameName(GS.pg),'gold']);A.push(['gstart','🎤 Меломан','','mel']);for(const [id,G] of Object.entries(GAMES))A.push(['gstart',G.icon+' '+G.name,'',id]);A.push(['toLobby','← Главный экран (QR)',''])}
  if(ph==='g'&&GS.g&&GAMES[GS.g.id])A.push(...GAMES[GS.g.id].acts(GS.g));
  if(ph==='rules')A.push(['pairs','Собираемся в пары','gold']);
@@ -332,10 +331,6 @@ function actions(){const A=[],ph=GS.ph;
 function doCmd(c,a){switch(c){
  case 'start':if(GS.ph==='lobby')GS.ph='menu';break;
  case 'toLobby':if(GS.ph==='menu')GS.ph='lobby';break;
- case 'lock':GS.locked=!GS.locked;break;
- case 'admit':{const q=GS.pend&&GS.pend[a];if(q){const p=GS.players[q.id]||(GS.players[q.id]={pid:q.id,name:q.name,team:null});p.name=q.name;p.av=q.av;p.on=true;p.cid=q.cid;CID[q.cid]=q.id;SENT[q.id]=new Set();delete GS.pend[a]}break}
- case 'admitAll':for(const k of Object.keys(GS.pend||{}))doCmd('admit',k);break;
- case 'reject':{const q=GS.pend&&GS.pend[a];if(q){NET.send(q.cid,{t:'deny',why:'declined'});delete GS.pend[a]}break}
  case 'kick':{const p=GS.players[a];if(p){if(p.cid)NET.send(p.cid,{t:'deny',why:'kicked'});GS.teams.forEach(t=>t.members=t.members.filter(x=>x!==a));GS.teams=GS.teams.filter(t=>t.members.length);if(GS.admin===a)GS.admin=null;GS.ban=GS.ban||{};GS.ban[a]=p.name;delete GS.players[a]}break}
  case 'unban':if(GS.ban)delete GS.ban[a];break;
  case 'menu':if(!['lobby','menu'].includes(GS.ph)){stageStop();pauseRb();if(GS.ph==='g'){GS.pg=GS.g.id;GS.paused='g';GS.g.tRem=tLeft();GS.g.tEnd=0}else{GS.pg='mel';GS.paused=GS.ph==='final'?null:(GS.ph==='sing'?'ready':GS.ph)}GS.ph='menu';if(GS.paused==='ready')stageReset()}break;
@@ -440,12 +435,10 @@ function scr(){const ph=GS.ph,P=Object.values(GS.players),on=P.filter(p=>p.on);
   const L=Object.entries(GS.ps||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
   return `<svg class="garl" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 Q40 50 80 24 T160 24 T240 24 T320 24 T400 24 T480 24 T560 24 T640 24 T720 24 T800 24 T880 24 T960 24 T1040 24 T1120 24 T1200 20" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none"/>${bulbs}</svg>
   <div class="home"><div class="hleft"><div class="htitle">Новогоднее<br>шоу</div><p class="hsub">Наведите камеру телефона на QR-код, впишите имя${S.pass?' и пароль':''} — и вы в игре!</p>${S.pass?`<p class="passline">🔒 ${S.showPass?'Пароль: <b>'+esc(S.pass)+'</b>':'Вход по паролю — спросите у ведущего'}</p>`:''}
-  ${GS.locked?'<p class="passline">🔒 Лобби закрыто — новые игроки не войдут</p>':''}
   <div class="chips">${P.length?P.map(p=>`<span class="chip pchip${p.on?'':' off'}${GS.admin===p.pid?' isadm':''}"><button class="pname" data-adm="${esc(p.pid)}" title="Назначить ведущим">${avSvg(p.av||0)}${GS.admin===p.pid?'★ ':''}${esc(p.name)}</button><button class="kick${KICKARM===p.pid?' armed':''}" data-kick="${esc(p.pid)}" title="Удалить из игры">${KICKARM===p.pid?'удалить?':'✕'}</button></span>`).join(''):'<span class="note">Ждём первых гостей…</span>'}</div>
-  ${Object.values(GS.pend||{}).length?`<div class="pend"><b>Хотят войти:</b> ${Object.values(GS.pend).map(q=>`<span class="chip">${avSvg(q.av)}${esc(q.name)}<button class="ok sm" data-c="admit" data-a="${esc(q.id)}">✓</button><button class="no sm" data-c="reject" data-a="${esc(q.id)}">✕</button></span>`).join('')}</div>`:''}
   ${P.length?`<p class="note">В игре: ${on.length}. Нажмите на имя, чтобы назначить ведущего ★ — он управляет шоу со своего телефона.</p>`:''}${L.length?`<p class="leaders">🏆 ${L.map(([p,v],i)=>`${['🥇','🥈','🥉'][i]} ${esc(pname(p))} — ${v}`).join(' · ')}</p>`:''}
-  <div class="row hbtns"><button class="gold xl" data-c="start">🎮 Игры ▶</button><button data-c="lock">${GS.locked?'🔓 Открыть лобби':'🔒 Закрыть лобби'}</button><button data-c="pass">🔑 Вход: ${S.lobby==='approve'?'по одобрению':S.pass?'по паролю':'свободный'}</button><button data-c="fs">⛶ На весь экран</button></div></div>
-  <div class="qrwrap">${JOIN?`<div class="roomcode">Комната <b>${esc((JOIN.match(/join=([a-z0-9]+)/)||[])[1]||'').toUpperCase()}</b></div><div class="qr${GS.locked?' qrlock':''}">${qrSvg(JOIN)}</div><p class="link">${esc(JOIN)}</p>`:'<p class="note">Готовим ссылку…</p>'}${st}</div></div>`}
+  <div class="row hbtns"><button class="gold xl" data-c="start">🎮 Игры ▶</button><button data-c="pass">🔑 ${S.pass?'Пароль: вкл':'Пароль'}</button><button data-c="fs">⛶ На весь экран</button></div></div>
+  <div class="qrwrap">${JOIN?`<div class="qr">${qrSvg(JOIN)}</div><p class="link">${esc(JOIN)}</p>`:'<p class="note">Готовим ссылку…</p>'}${st}</div></div>`}
  if(ph==='menu'){const card=(id,icon,name,desc)=>{const res=GS.paused&&GS.pg===id;return `<button class="mcard${res?' main':''}" data-c="${res?'resume':'gstart'}" data-a="${id}"><span class="micon2">${icon}</span><span class="mt">${esc(name)}</span><span>${esc(desc)}</span><b>${res?'Продолжить ▶':'Играть ▶'}</b></button>`};
   return `<div class="ghead"><button data-c="toLobby">← Главный экран</button><h1>Выберите игру</h1><span class="note">В игре: ${on.length}</span></div>
   <div class="menu">${card('mel','🎤','Меломан','Караоке с подвохом: пропущенные и подменённые слова, телефон вместо микрофона')}${Object.entries(GAMES).map(([id,G])=>card(id,G.icon,G.name,G.desc)).join('')}</div>`}
@@ -499,11 +492,12 @@ let V=null,PCON=false,PMSG='',REC=null,REC_ON=false,LOCKS={},LAST='';
 let PID='',NAME='';try{PID=localStorage.getItem('meloman-pid')||'';NAME=localStorage.getItem('meloman-name')||''}catch(e){}
 if(!PID){PID='p'+Math.random().toString(36).slice(2,11);try{localStorage.setItem('meloman-pid',PID)}catch(e){}}
 if(QS.get('local')&&QS.get('pid')){PID=QS.get('pid');NAME=QS.get('name')||NAME}
+let SEC='';try{SEC=localStorage.getItem('meloman-sec')||''}catch(e){}if(!SEC){SEC=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('meloman-sec',SEC)}catch(e){}}
 let PASS='',DENIED=false,WAITING=false,DENY='',WL=null;
 async function wake(){try{if('wakeLock' in navigator&&!WL&&document.visibilityState==='visible'){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&V)wake()});try{PASS=localStorage.getItem('meloman-pass')||''}catch(e){}
 let AVSEL=-1;try{AVSEL=+(localStorage.getItem('meloman-av')??-1)}catch(e){}if(!(AVSEL>=0))AVSEL=Math.random()*17|0;
-const hello=()=>{if(NAME)NET.send({t:'hello',pid:PID,name:NAME,av:AVSEL,pass:PASS})};
+const hello=()=>{if(NAME)NET.send({t:'hello',pid:PID,name:NAME,av:AVSEL,pass:PASS,sec:SEC})};
 function micStart(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){PMSG='Этот браузер не распознаёт речь. Откройте ссылку в Chrome (Android) или Safari (iPhone).';renderPhone();return}
  REC_ON=true;const r=new R();r.lang='ru-RU';r.continuous=true;r.interimResults=true;
  r.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';t=t.trim();if(t){NET.send({t:'sr',txt:t});LAST=t;const h=$('#phHeard');if(h)h.textContent=t}};
@@ -542,7 +536,6 @@ function renderPhone(){const B=$('#phBody');if(!B)return;const me=V&&V.players.f
   if(ph==='g'&&V.g&&V.g.id==='croc'&&V.g.st==='turn'&&!V.g.me)a+=`<p class="note">Кто угадал?</p>`+V.g.others.map(p=>`<button data-cmd="crocGot" data-a="${esc(p.pid)}">${esc(p.name)}</button>`).join('');
   if(ph==='rebus'&&rb.ph==='pick'&&rb.win!==(me&&me.team))a+=`<p class="note">Выбрать за команду:</p>`+rb.songs.map(s=>`<button data-cmd="pickFor" data-a="${esc(s.id)}">${esc(s.title)}</button>`).join('');
   if(ph==='singer'&&V.song)a+=`<p class="note">Назначить певца:</p>`+V.song.cand.map(p=>`<button data-cmd="singerFor" data-a="${esc(p)}">${esc(pn(p))}</button>`).join('');
-  if(V.pend&&V.pend.length)a+=`<p class="note">Хотят войти:</p>`+V.pend.map(q=>`<div class="row">${avSvg(q.av)} ${esc(q.name)} <button class="ok" data-cmd="admit" data-a="${esc(q.id)}">Впустить</button><button class="no" data-cmd="reject" data-a="${esc(q.id)}">Нет</button></div>`).join('');
   if(ph==='lobby')a+=`<p class="note">Удалить игрока (нажмите дважды):</p>`+V.players.filter(p=>p.pid!==PID).map(p=>`<button data-kick2="${esc(p.pid)}">✕ ${esc(p.name)}</button>`).join('');
   if(ph==='review')a+=`<p class="note">Нажмите, чтобы исправить:</p>`+V.review.map((x,i)=>`<button class="${x.v===true?'ok':x.v===false?'no':''}" data-cmd="rev" data-a="${i}">${esc(x.w)} ${x.v===true?'✓':x.v===false?'✗':'?'}</button>`).join('');
   h+=a+'</div>'}
@@ -551,7 +544,7 @@ function renderPhone(){const B=$('#phBody');if(!B)return;const me=V&&V.players.f
  B.querySelectorAll('[data-keep]').forEach(x=>{const k=x.dataset.keep;if(k in keep){if(x.type==='radio')x.checked=keep[k];else x.value=keep[k]}});if(foc){const f=B.querySelector(`[data-keep="${foc}"]`);if(f)f.focus()}
  const ps=B.querySelector('#padSlot');if(ps)ps.appendChild(pad(ps.dataset.pad,ps.dataset.live==='1'));memo()}
 function phoneInit(){document.body.classList.add('phone');setInterval(()=>{if(PCON&&NAME&&!V&&!DENIED&&!WAITING)hello()},2000);if(QS.get('local'))window.__t={send:d=>NET.send(d)};
- phoneNet(m=>{if(m&&m.t==='wait'){WAITING=true;renderPhone();return}if(m&&m.t==='deny'){WAITING=false;DENY=m.why||'pass';DENIED=true;PMSG={pass:PASS?'Неверный пароль — уточните у ведущего':'Для входа нужен пароль — спросите у ведущего',locked:'Лобби закрыто — попросите ведущего открыть вход',declined:'Ведущий не пустил вас в игру',kicked:'Вас удалили из игры',ban:'Вас удалили из игры'}[DENY]||'Вход закрыт';if(DENY==='kicked'){V=null}renderPhone();return}if(m&&m.t==='st'&&m.v){DENIED=false;WAITING=false;wake()}if(m&&m.t==='img'&&typeof m.id==='string'&&typeof m.d==='string'&&m.d.startsWith('data:image/')){IMGC[m.id]=m.d;renderPhone();return}if(m&&m.t==='st'&&m.v){V=m.v;GT_END=V.g&&V.g.tl?Date.now()+V.g.tl:0;const tnow=Date.now();LOCKS={};if(V.rb)for(const [k,ms] of Object.entries(V.rb.lock||{}))LOCKS[k]=tnow+ms;renderPhone()}},on=>{PCON=on;if(on)hello();renderPhone()});
+ phoneNet(m=>{if(m&&m.t==='wait'){WAITING=true;renderPhone();return}if(m&&m.t==='deny'){WAITING=false;DENY=m.why||'pass';DENIED=true;PMSG={pass:PASS?'Неверный пароль — уточните у ведущего':'Для входа нужен пароль — спросите у ведущего',taken:'Этот игрок уже вошёл с другого телефона',kicked:'Вас удалили из игры',ban:'Вас удалили из игры'}[DENY]||'Вход закрыт';if(DENY==='kicked'){V=null}renderPhone();return}if(m&&m.t==='st'&&m.v){DENIED=false;WAITING=false;wake()}if(m&&m.t==='img'&&typeof m.id==='string'&&typeof m.d==='string'&&m.d.startsWith('data:image/')){IMGC[m.id]=m.d;renderPhone();return}if(m&&m.t==='st'&&m.v){V=m.v;GT_END=V.g&&V.g.tl?Date.now()+V.g.tl:0;const tnow=Date.now();LOCKS={};if(V.rb)for(const [k,ms] of Object.entries(V.rb.lock||{}))LOCKS[k]=tnow+ms;renderPhone()}},on=>{PCON=on;if(on)hello();renderPhone()});
  document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='phGo'){const n=$('#phName').value.trim().slice(0,20);if(!n){PMSG='Введите имя';renderPhone();return}const pp=$('#phPass');if(pp){PASS=pp.value.trim();try{localStorage.setItem('meloman-pass',PASS)}catch(x){}}NAME=n;PMSG='';try{localStorage.setItem('meloman-name',n)}catch(x){}hello();renderPhone();return}
   if(b.id==='phRename'){NAME='';renderPhone();return}
@@ -585,13 +578,13 @@ function phoneInit(){document.body.classList.add('phone');setInterval(()=>{if(PC
 
 /* host init + views */
 function showView(v){if(!['show','songs','set'].includes(v))v='show';view=v;document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!=='v-'+v);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));if(v!=='songs'){syncEnd();const op=document.getElementById('ePl');if(op)op.pause()}if(v==='songs'){slist();editor()}if(v==='set')settings();render()}
-function settings(){$('#passBox').innerHTML=`<label for="passIn">Пароль для входа гостей (пусто — без пароля)</label><input id="passIn" maxlength="20" autocomplete="off" value="${esc(S.pass||'')}" placeholder="Например, ёлка2027"><label class="chk"><input type="checkbox" id="showPass"${S.showPass?' checked':''}> Показывать пароль на главном экране</label><p class="note">Кто уже вошёл в игру, при переподключении пароль не вводит. Большие и маленькие буквы не важны.</p><label>Кто может войти</label><label class="chk"><input type="radio" name="lobbyMode" value="open"${S.lobby!=='approve'?' checked':''}> Все, у кого есть ссылка (и пароль, если задан)</label><label class="chk"><input type="radio" name="lobbyMode" value="approve"${S.lobby==='approve'?' checked':''}> Только после одобрения ведущим</label>${Object.keys(GS.ban||{}).length?`<p class="note">Удалённые игроки: ${Object.entries(GS.ban).map(([k,n])=>`${esc(n)} <button class="sm" data-c="unban" data-a="${esc(k)}">вернуть</button>`).join(' ')}</p>`:''}`;
+function settings(){$('#passBox').innerHTML=`<label for="passIn">Пароль для входа гостей (пусто — без пароля)</label><input id="passIn" maxlength="20" autocomplete="off" value="${esc(S.pass||'')}" placeholder="Например, ёлка2027"><label class="chk"><input type="checkbox" id="showPass"${S.showPass?' checked':''}> Показывать пароль на главном экране</label><p class="note">Кто уже вошёл в игру, при переподключении пароль не вводит. Большие и маленькие буквы не важны.</p>${Object.keys(GS.ban||{}).length?`<p class="note">Удалённые игроки: ${Object.entries(GS.ban).map(([k,n])=>`${esc(n)} <button class="sm" data-c="unban" data-a="${esc(k)}">вернуть</button>`).join(' ')}</p>`:''}`;
  $('#bkBox').innerHTML='<p class="note">Песни, тексты, тайминги, пропуски и настройки. Минусы в копию не входят — их нужно будет загрузить заново.</p><div class="row"><button id="bkSave">⬇ Скачать копию</button><label class="btnlike">⬆ Загрузить копию<input type="file" id="bkLoad" accept=".json,application/json" hidden></label></div><p class="note" id="bkMsg"></p>';$('#setBox').innerHTML=[0,1,2].map(r=>`<div class="row" style="margin:8px 0"><b style="width:86px">Раунд ${r+1}</b><label style="margin:0;flex:1">${r===1?'подмен':'пропусков'}<input type="number" min="1" max="15" data-need="${r}" value="${S.need[r]}"></label><label style="margin:0;flex:1">очков за слово<input type="number" min="0" step="50" data-pts="${r}" value="${S.pts[r]}"></label></div>`).join('')+
  `<label class="chk"><input type="checkbox" id="hlSwap"${S.hlSwap?' checked':''}> Раунд 2: подсвечивать подменённые слова</label><label for="tail">Если конец фрагмента не задан: минус играет после последней строки, секунд</label><input type="number" id="tail" min="0" max="30" value="${S.tail??8}"><label class="chk"><input type="checkbox" id="clap"${S.clap!==false?' checked':''}> Аплодисменты в конце песни</label><label for="clapF">Свой звук аплодисментов</label><input type="file" id="clapF" accept="audio/*"><div class="row" style="margin-top:8px"><button id="clapT">Прослушать аплодисменты</button></div>`}
 function hostInit(){hostNet(onMsg,onGone);{const u=$('#unlock');u.hidden=false;const go=()=>{ac();u.hidden=true;removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true)};addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)}
  document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.v};
  addEventListener('hashchange',()=>showView(location.hash.slice(1)));
- $('#v-set').addEventListener('change',e=>{const d=e.target.dataset,id=e.target.id;if(d.need!=null)S.need[+d.need]=Math.max(1,+e.target.value||1);else if(d.pts!=null)S.pts[+d.pts]=Math.max(0,+e.target.value||0);else if(id==='tail')S.tail=Math.max(0,Math.min(30,+e.target.value||0));else if(id==='clap')S.clap=e.target.checked;else if(id==='hlSwap')S.hlSwap=e.target.checked;else if(id==='passIn')S.pass=e.target.value.trim().slice(0,20);else if(e.target.name==='lobbyMode')S.lobby=e.target.value;
+ $('#v-set').addEventListener('change',e=>{const d=e.target.dataset,id=e.target.id;if(d.need!=null)S.need[+d.need]=Math.max(1,+e.target.value||1);else if(d.pts!=null)S.pts[+d.pts]=Math.max(0,+e.target.value||0);else if(id==='tail')S.tail=Math.max(0,Math.min(30,+e.target.value||0));else if(id==='clap')S.clap=e.target.checked;else if(id==='hlSwap')S.hlSwap=e.target.checked;else if(id==='passIn')S.pass=e.target.value.trim().slice(0,20);
  else if(id==='bkLoad'&&e.target.files[0]){e.target.files[0].text().then(t=>{try{const o=JSON.parse(t);if(!o||!Array.isArray(o.songs))throw 0;Object.assign(S,o);save();settings();$('#bkMsg').textContent='Копия загружена: песен '+o.songs.length}catch(x){$('#bkMsg').textContent='Это не файл копии игры'}});return}else if(id==='showPass')S.showPass=e.target.checked;else if(id==='clapF'&&e.target.files[0])putA('applause',e.target.files[0]);save()});
  $('#v-set').addEventListener('click',e=>{if(e.target.id==='bkSave'){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='novogodnee-shou-kopiya.json';document.body.appendChild(a);a.click();a.remove();$('#bkMsg').textContent='Файл копии скачан'}if(e.target.id==='clapT'){ac();playClap()}if(e.target.id==='gReset'){doCmd('reset')}if(e.target.id==='gNew'){doCmd('newGame')}});
  $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():$('#stage').requestFullscreen().catch(()=>{})}catch(e){}};
