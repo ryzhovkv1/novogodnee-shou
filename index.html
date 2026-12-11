@@ -424,7 +424,7 @@ function scr(){const ph=GS.ph,P=Object.values(GS.players),on=P.filter(p=>p.on);
   <div class="home"><div class="hleft"><div class="htitle">Новогоднее<br>шоу</div><p class="hsub">Наведите камеру телефона на QR-код, впишите имя${S.pass?' и пароль':''} — и вы в игре!</p>${S.pass?`<p class="passline">🔒 ${S.showPass?'Пароль: <b>'+esc(S.pass)+'</b>':'Вход по паролю — спросите у ведущего'}</p>`:''}
   <div class="chips">${P.length?P.map(p=>`<button class="chip pchip${p.on?'':' off'}${GS.admin===p.pid?' isadm':''}" data-adm="${esc(p.pid)}" title="Назначить ведущим">${avSvg(p.av||0)}${GS.admin===p.pid?'★ ':''}${esc(p.name)}</button>`).join(''):'<span class="note">Ждём первых гостей…</span>'}</div>
   ${P.length?`<p class="note">В игре: ${on.length}. Нажмите на имя, чтобы назначить ведущего ★ — он управляет шоу со своего телефона.</p>`:''}${L.length?`<p class="leaders">🏆 ${L.map(([p,v],i)=>`${['🥇','🥈','🥉'][i]} ${esc(pname(p))} — ${v}`).join(' · ')}</p>`:''}
-  <div class="row hbtns"><button class="gold xl" data-c="start">🎮 Игры ▶</button><button data-c="fs">⛶ На весь экран</button></div></div>
+  <div class="row hbtns"><button class="gold xl" data-c="start">🎮 Игры ▶</button><button data-c="pass">🔒 ${S.pass?"Пароль: вкл":"Пароль"}</button><button data-c="fs">⛶ На весь экран</button></div></div>
   <div class="qrwrap">${JOIN?`<div class="qr">${qrSvg(JOIN)}</div><p class="link">${esc(JOIN)}</p>`:'<p class="note">Готовим ссылку…</p>'}${st}</div></div>`}
  if(ph==='menu'){const card=(id,icon,name,desc)=>{const res=GS.paused&&GS.pg===id;return `<button class="mcard${res?' main':''}" data-c="${res?'resume':'gstart'}" data-a="${id}"><span class="micon2">${icon}</span><span class="mt">${esc(name)}</span><span>${esc(desc)}</span><b>${res?'Продолжить ▶':'Играть ▶'}</b></button>`};
   return `<div class="ghead"><button data-c="toLobby">← Главный экран</button><h1>Выберите игру</h1><span class="note">В игре: ${on.length}</span></div>
@@ -461,6 +461,7 @@ function render(){if(IS_PHONE)return renderPhone();
  const ct=$('#ctl');if(ct){const A=ST.test?[['testStop','⏹ Остановить тест','no']]:actions();ct.innerHTML=A.map(([c,l,k,a])=>`<button class="${k}" data-c="${c}"${a!=null?` data-a="${esc(a)}"`:''}>${esc(l)}</button>`).join('')||'<p class="note">Ждём действий игроков</p>'}}
 document.addEventListener('click',e=>{if(IS_PHONE)return;const b=e.target.closest('[data-c],[data-adm],[data-pk],[data-sg],[data-rv]');if(!b)return;const d=b.dataset;
  if(d.c==='testStop'){ST.test=false;stageStop();render();return}
+ if(d.c==='pass'){location.hash='set';setTimeout(()=>{const i=$('#passIn');if(i){i.focus();i.scrollIntoView({block:'center'})}},50);return}
  if(d.c==='fs'){try{document.fullscreenElement?document.exitFullscreen():$('#stage').requestFullscreen().catch(()=>{})}catch(e){}return}
  if(d.c){doCmd(d.c,d.a);return}
  if(d.adm){GS.admin=GS.admin===d.adm?null:d.adm;changed();return}
