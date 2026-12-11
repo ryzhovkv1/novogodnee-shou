@@ -165,6 +165,7 @@ body.phone #phone{display:block}
 #phHead .av{width:30px;height:30px}
 .avgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .avb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;min-height:0}.avb .av{width:64px;height:64px}.avb small{font-size:11px;line-height:1.2;color:var(--mut)}.avb.on{outline:3px solid var(--gold);background:rgba(255,211,122,.15)}
+.passline{font-size:clamp(18px,2vw,26px);color:var(--gold);margin:6px 0 0}
 @media(prefers-reduced-motion:reduce){#snow{display:none}}
 </style></head><body>
 <canvas id="snow" aria-hidden="true"></canvas>
@@ -175,7 +176,7 @@ body.phone #phone{display:block}
  <aside class="side"><div class="card"><h3>Управление</h3><div id="ctl"></div><button id="fs" style="margin-top:8px">На весь экран</button></div><div class="card"><h3>Игроки</h3><div id="side"></div></div></aside>
 </div></section>
 <section class="view" id="v-songs" hidden><p class="note">По 6 песен на раунд. В игру попадают песни с текстом. Загрузите минус, вставьте текст или файл .lrc, отметьте тайминг и выберите пропуски (раунды 1 и 3) или подмены (раунд 2).</p><div class="songs" id="slist"></div><div id="ed"></div></section>
-<section class="view" id="v-set" hidden><div class="cols"><div class="card"><h3>Правила раундов и звук</h3><div id="setBox"></div></div>
+<section class="view" id="v-set" hidden><div class="cols"><div class="card"><h3>🔒 Вход в игру</h3><div id="passBox"></div></div><div class="card"><h3>Правила раундов и звук</h3><div id="setBox"></div></div>
  <div class="card"><h3>Игра</h3><p class="note">«Новая игра» — очки и команды обнуляются, игроки остаются. «Сбросить всё» — убрать и игроков.</p><div class="row"><button id="gNew">Новая игра</button><button class="no" id="gReset">Сбросить всё</button></div></div></div></section>
 </div>
 <button id="unlock" hidden>🔊 Нажмите, чтобы включить звук на этом экране</button>
@@ -275,7 +276,8 @@ function buildV(pid){const nowMs=Date.now(),st=singTeam(),s=GS.cur&&songById(GS.
 function sync(){clearTimeout(syT);syT=setTimeout(()=>{const gm=GS.ph==='g'&&GS.g&&GAMES[GS.g.id];for(const p of Object.values(GS.players)){if(!p.on||!p.cid)continue;if(gm&&gm.need){const S_=SENT[p.pid]||(SENT[p.pid]=new Set());for(const id of gm.need(GS.g,p.pid))if(id&&IMGS[id]&&!S_.has(id)){S_.add(id);NET.send(p.cid,{t:'img',id,d:IMGS[id]})}}NET.send(p.cid,{t:'st',v:buildV(p.pid)})}},40)}
 function changed(){gsave();render();sync()}
 function onMsg(cid,m){if(!m||typeof m!=='object')return;
- if(m.t==='hello'){const id=String(m.pid||'').replace(/[^a-z0-9]/gi,'').slice(0,24),name=String(m.name||'').trim().slice(0,20)||'Игрок';if(!id)return;CID[cid]=id;
+ if(m.t==='hello'){const id=String(m.pid||'').replace(/[^a-z0-9]/gi,'').slice(0,24),name=String(m.name||'').trim().slice(0,20)||'Игрок';if(!id)return;
+  if(S.pass&&!GS.players[id]&&String(m.pass||'').trim().toLowerCase()!==String(S.pass).trim().toLowerCase()){NET.send(cid,{t:'deny'});return}CID[cid]=id;
   const p=GS.players[id]||(GS.players[id]={pid:id,name,team:null});p.name=name;p.av=Math.max(0,Math.min(AV.length-1,(+m.av)|0));p.on=true;p.cid=cid;SENT[id]=new Set();changed();return}
  const pid=CID[cid],me=pid&&GS.players[pid];if(!me)return;
  switch(m.t){
@@ -419,7 +421,7 @@ function scr(){const ph=GS.ph,P=Object.values(GS.players),on=P.filter(p=>p.on);
   const st=location.protocol==='file:'?'<p class="warn">Файл открыт прямо с компьютера — телефоны так не подключатся. Откройте игру по ссылке Netlify.</p>':NETST==='ok'?'<p class="okc">● Связь с телефонами готова</p>':NETST==='err'?'<p class="warn">Нет связи с сервером подключений — проверьте интернет и обновите страницу.</p>':NETST==='nolib'?'<p class="warn">Не загрузился модуль связи — проверьте интернет и обновите страницу.</p>':'<p class="note">Подключаемся к серверу связи…</p>';
   const L=Object.entries(GS.ps||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
   return `<svg class="garl" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 Q40 50 80 24 T160 24 T240 24 T320 24 T400 24 T480 24 T560 24 T640 24 T720 24 T800 24 T880 24 T960 24 T1040 24 T1120 24 T1200 20" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none"/>${bulbs}</svg>
-  <div class="home"><div class="hleft"><div class="htitle">Новогоднее<br>шоу</div><p class="hsub">Наведите камеру телефона на QR-код, впишите имя — и вы в игре!</p>
+  <div class="home"><div class="hleft"><div class="htitle">Новогоднее<br>шоу</div><p class="hsub">Наведите камеру телефона на QR-код, впишите имя${S.pass?' и пароль':''} — и вы в игре!</p>${S.pass?`<p class="passline">🔒 ${S.showPass?'Пароль: <b>'+esc(S.pass)+'</b>':'Вход по паролю — спросите у ведущего'}</p>`:''}
   <div class="chips">${P.length?P.map(p=>`<button class="chip pchip${p.on?'':' off'}${GS.admin===p.pid?' isadm':''}" data-adm="${esc(p.pid)}" title="Назначить ведущим">${avSvg(p.av||0)}${GS.admin===p.pid?'★ ':''}${esc(p.name)}</button>`).join(''):'<span class="note">Ждём первых гостей…</span>'}</div>
   ${P.length?`<p class="note">В игре: ${on.length}. Нажмите на имя, чтобы назначить ведущего ★ — он управляет шоу со своего телефона.</p>`:''}${L.length?`<p class="leaders">🏆 ${L.map(([p,v],i)=>`${['🥇','🥈','🥉'][i]} ${esc(pname(p))} — ${v}`).join(' · ')}</p>`:''}
   <div class="row hbtns"><button class="gold xl" data-c="start">🎮 Игры ▶</button><button data-c="fs">⛶ На весь экран</button></div></div>
@@ -475,8 +477,9 @@ let V=null,PCON=false,PMSG='',REC=null,REC_ON=false,LOCKS={},LAST='';
 let PID='',NAME='';try{PID=localStorage.getItem('meloman-pid')||'';NAME=localStorage.getItem('meloman-name')||''}catch(e){}
 if(!PID){PID='p'+Math.random().toString(36).slice(2,11);try{localStorage.setItem('meloman-pid',PID)}catch(e){}}
 if(QS.get('local')&&QS.get('pid')){PID=QS.get('pid');NAME=QS.get('name')||NAME}
+let PASS='',DENIED=false;try{PASS=localStorage.getItem('meloman-pass')||''}catch(e){}
 let AVSEL=-1;try{AVSEL=+(localStorage.getItem('meloman-av')??-1)}catch(e){}if(!(AVSEL>=0))AVSEL=Math.random()*17|0;
-const hello=()=>{if(NAME)NET.send({t:'hello',pid:PID,name:NAME,av:AVSEL})};
+const hello=()=>{if(NAME)NET.send({t:'hello',pid:PID,name:NAME,av:AVSEL,pass:PASS})};
 function micStart(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){PMSG='Этот браузер не распознаёт речь. Откройте ссылку в Chrome (Android) или Safari (iPhone).';renderPhone();return}
  REC_ON=true;const r=new R();r.lang='ru-RU';r.continuous=true;r.interimResults=true;
  r.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';t=t.trim();if(t){NET.send({t:'sr',txt:t});LAST=t;const h=$('#phHeard');if(h)h.textContent=t}};
@@ -486,7 +489,7 @@ function micStop(){REC_ON=false;try{REC&&REC.stop()}catch(e){}REC=null;NET.send(
 function renderPhone(){const B=$('#phBody');if(!B)return;const me=V&&V.players.find(p=>p.pid===PID),myT=me&&me.team&&V.teams.find(t=>t.id===me.team),adm=V&&V.admin===PID;
  const tn=id=>{const t=V.teams.find(x=>x.id===id);return t?t.name:'—'},pn=id=>{const p=V.players.find(x=>x.pid===id);return p?p.name:'Игрок'};
  $('#phHead').innerHTML=`${NAME?avSvg(AVSEL):''}<b>${esc(NAME||'Гость')}</b>${V&&V.ps&&V.ps[PID]?` · ⭐${V.ps[PID]}`:''}${myT&&V.ph!=='g'?` · ${esc(myT.name)} · <span class="sc">${myT.score}</span>`:''}${adm?' · <span class="admb">★ админ</span>':''}<span class="conn${PCON?' on':''}">${PCON?'на связи':'подключаемся…'}</span>`;
- if(!NAME||!me){B.innerHTML=`<h2>Добро пожаловать!</h2><label for="phName">Ваше имя</label><input id="phName" maxlength="20" autocomplete="nickname" value="${esc(NAME)}" placeholder="Например, Маша"><p class="note">Выберите аватарку:</p><div class="avgrid">${AV.map((a,i)=>`<button class="avb${i===AVSEL?' on':''}" data-avs="${i}" title="${esc(a.n)}">${avSvg(i)}<small>${esc(a.n)}</small></button>`).join('')}</div><button class="gold big" id="phGo">Войти в игру</button>${PMSG?`<p class="note">${esc(PMSG)}</p>`:''}`;return}
+ if(!NAME||!me){B.innerHTML=`<h2>Добро пожаловать!</h2><label for="phName">Ваше имя</label><input id="phName" maxlength="20" autocomplete="nickname" value="${esc(NAME)}" placeholder="Например, Маша">${DENIED?`<label for="phPass">Пароль</label><input id="phPass" maxlength="20" autocomplete="off" value="${esc(PASS)}" placeholder="Пароль от ведущего">`:''}<p class="note">Выберите аватарку:</p><div class="avgrid">${AV.map((a,i)=>`<button class="avb${i===AVSEL?' on':''}" data-avs="${i}" title="${esc(a.n)}">${avSvg(i)}<small>${esc(a.n)}</small></button>`).join('')}</div><button class="gold big" id="phGo">Войти в игру</button>${PMSG?`<p class="note">${esc(PMSG)}</p>`:''}`;return}
  if(REC_ON&&!(V.song&&V.song.singer===PID&&['ready','sing'].includes(V.ph)))micStop();
  let h='';const ph=V.ph,rb=V.rb;
  if(ph==='lobby')h=`<h2>Вы в игре!</h2><p>Ждём, пока все подключатся.</p><div class="chips">${V.players.map(p=>`<span class="chip${p.on?'':' off'}">${esc(p.name)}</span>`).join('')}</div><button id="phRename">Изменить имя или аватарку</button>`;
@@ -519,12 +522,12 @@ function renderPhone(){const B=$('#phBody');if(!B)return;const me=V&&V.players.f
  B.innerHTML=h;
  B.querySelectorAll('[data-keep]').forEach(x=>{const k=x.dataset.keep;if(k in keep){if(x.type==='radio')x.checked=keep[k];else x.value=keep[k]}});if(foc){const f=B.querySelector(`[data-keep="${foc}"]`);if(f)f.focus()}
  const ps=B.querySelector('#padSlot');if(ps)ps.appendChild(pad(ps.dataset.pad,ps.dataset.live==='1'));memo()}
-function phoneInit(){document.body.classList.add('phone');setInterval(()=>{if(PCON&&NAME&&!V)hello()},2000);if(QS.get('local'))window.__t={send:d=>NET.send(d)};
- phoneNet(m=>{if(m&&m.t==='img'&&typeof m.id==='string'&&typeof m.d==='string'&&m.d.startsWith('data:image/')){IMGC[m.id]=m.d;renderPhone();return}if(m&&m.t==='st'&&m.v){V=m.v;GT_END=V.g&&V.g.tl?Date.now()+V.g.tl:0;const tnow=Date.now();LOCKS={};if(V.rb)for(const [k,ms] of Object.entries(V.rb.lock||{}))LOCKS[k]=tnow+ms;renderPhone()}},on=>{PCON=on;if(on)hello();renderPhone()});
+function phoneInit(){document.body.classList.add('phone');setInterval(()=>{if(PCON&&NAME&&!V&&!DENIED)hello()},2000);if(QS.get('local'))window.__t={send:d=>NET.send(d)};
+ phoneNet(m=>{if(m&&m.t==='deny'){DENIED=true;PMSG=PASS?'Неверный пароль — уточните у ведущего':'Для входа нужен пароль — спросите у ведущего';renderPhone();return}if(m&&m.t==='st'&&m.v)DENIED=false;if(m&&m.t==='img'&&typeof m.id==='string'&&typeof m.d==='string'&&m.d.startsWith('data:image/')){IMGC[m.id]=m.d;renderPhone();return}if(m&&m.t==='st'&&m.v){V=m.v;GT_END=V.g&&V.g.tl?Date.now()+V.g.tl:0;const tnow=Date.now();LOCKS={};if(V.rb)for(const [k,ms] of Object.entries(V.rb.lock||{}))LOCKS[k]=tnow+ms;renderPhone()}},on=>{PCON=on;if(on)hello();renderPhone()});
  document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(b.id==='phGo'){const n=$('#phName').value.trim().slice(0,20);if(!n){PMSG='Введите имя';renderPhone();return}NAME=n;PMSG='';try{localStorage.setItem('meloman-name',n)}catch(x){}hello();renderPhone();return}
+  if(b.id==='phGo'){const n=$('#phName').value.trim().slice(0,20);if(!n){PMSG='Введите имя';renderPhone();return}const pp=$('#phPass');if(pp){PASS=pp.value.trim();try{localStorage.setItem('meloman-pass',PASS)}catch(x){}}NAME=n;PMSG='';try{localStorage.setItem('meloman-name',n)}catch(x){}hello();renderPhone();return}
   if(b.id==='phRename'){NAME='';renderPhone();return}
-  if(d.avs!=null){AVSEL=+d.avs;try{localStorage.setItem('meloman-av',AVSEL)}catch(x){}const n=$('#phName');const keepN=n?n.value:'';renderPhone();const n2=$('#phName');if(n2)n2.value=keepN;return}
+  if(d.avs!=null){AVSEL=+d.avs;try{localStorage.setItem('meloman-av',AVSEL)}catch(x){}const n=$('#phName'),pq=$('#phPass');const keepN=n?n.value:'',keepP=pq?pq.value:'';renderPhone();const n2=$('#phName'),p2=$('#phPass');if(n2)n2.value=keepN;if(p2)p2.value=keepP;return}
   if(b.id==='phBuzz'&&V&&V.rb){NET.send({t:'buzz',rid:V.rb.rid});try{navigator.vibrate&&navigator.vibrate(80)}catch(x){}b.disabled=true;b.textContent='Нажато!';return}
   if(b.id==='phMic'){micStart();return}
   if(b.id==='phLeave'){NET.send({t:'leave'});return}
@@ -553,12 +556,12 @@ function phoneInit(){document.body.classList.add('phone');setInterval(()=>{if(PC
 
 /* host init + views */
 function showView(v){if(!['show','songs','set'].includes(v))v='show';view=v;document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!=='v-'+v);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));if(v!=='songs'){syncEnd();const op=document.getElementById('ePl');if(op)op.pause()}if(v==='songs'){slist();editor()}if(v==='set')settings();render()}
-function settings(){$('#setBox').innerHTML=[0,1,2].map(r=>`<div class="row" style="margin:8px 0"><b style="width:86px">Раунд ${r+1}</b><label style="margin:0;flex:1">${r===1?'подмен':'пропусков'}<input type="number" min="1" max="15" data-need="${r}" value="${S.need[r]}"></label><label style="margin:0;flex:1">очков за слово<input type="number" min="0" step="50" data-pts="${r}" value="${S.pts[r]}"></label></div>`).join('')+
+function settings(){$('#passBox').innerHTML=`<label for="passIn">Пароль для входа гостей (пусто — без пароля)</label><input id="passIn" maxlength="20" autocomplete="off" value="${esc(S.pass||'')}" placeholder="Например, ёлка2027"><label class="chk"><input type="checkbox" id="showPass"${S.showPass?' checked':''}> Показывать пароль на главном экране</label><p class="note">Кто уже вошёл в игру, при переподключении пароль не вводит. Большие и маленькие буквы не важны.</p>`;$('#setBox').innerHTML=[0,1,2].map(r=>`<div class="row" style="margin:8px 0"><b style="width:86px">Раунд ${r+1}</b><label style="margin:0;flex:1">${r===1?'подмен':'пропусков'}<input type="number" min="1" max="15" data-need="${r}" value="${S.need[r]}"></label><label style="margin:0;flex:1">очков за слово<input type="number" min="0" step="50" data-pts="${r}" value="${S.pts[r]}"></label></div>`).join('')+
  `<label class="chk"><input type="checkbox" id="hlSwap"${S.hlSwap?' checked':''}> Раунд 2: подсвечивать подменённые слова</label><label for="tail">Если конец фрагмента не задан: минус играет после последней строки, секунд</label><input type="number" id="tail" min="0" max="30" value="${S.tail??8}"><label class="chk"><input type="checkbox" id="clap"${S.clap!==false?' checked':''}> Аплодисменты в конце песни</label><label for="clapF">Свой звук аплодисментов</label><input type="file" id="clapF" accept="audio/*"><div class="row" style="margin-top:8px"><button id="clapT">Прослушать аплодисменты</button></div>`}
 function hostInit(){hostNet(onMsg,onGone);{const u=$('#unlock');u.hidden=false;const go=()=>{ac();u.hidden=true;removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true)};addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)}
  document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.v};
  addEventListener('hashchange',()=>showView(location.hash.slice(1)));
- $('#v-set').addEventListener('change',e=>{const d=e.target.dataset,id=e.target.id;if(d.need!=null)S.need[+d.need]=Math.max(1,+e.target.value||1);else if(d.pts!=null)S.pts[+d.pts]=Math.max(0,+e.target.value||0);else if(id==='tail')S.tail=Math.max(0,Math.min(30,+e.target.value||0));else if(id==='clap')S.clap=e.target.checked;else if(id==='hlSwap')S.hlSwap=e.target.checked;else if(id==='clapF'&&e.target.files[0])putA('applause',e.target.files[0]);save()});
+ $('#v-set').addEventListener('change',e=>{const d=e.target.dataset,id=e.target.id;if(d.need!=null)S.need[+d.need]=Math.max(1,+e.target.value||1);else if(d.pts!=null)S.pts[+d.pts]=Math.max(0,+e.target.value||0);else if(id==='tail')S.tail=Math.max(0,Math.min(30,+e.target.value||0));else if(id==='clap')S.clap=e.target.checked;else if(id==='hlSwap')S.hlSwap=e.target.checked;else if(id==='passIn')S.pass=e.target.value.trim().slice(0,20);else if(id==='showPass')S.showPass=e.target.checked;else if(id==='clapF'&&e.target.files[0])putA('applause',e.target.files[0]);save()});
  $('#v-set').addEventListener('click',e=>{if(e.target.id==='clapT'){ac();playClap()}if(e.target.id==='gReset'){doCmd('reset')}if(e.target.id==='gNew'){doCmd('newGame')}});
  $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():$('#stage').requestFullscreen().catch(()=>{})}catch(e){}};
  Promise.all(S.songs.map(async s=>{hasA[s.id]=!!(await urlA(s.id))})).then(()=>{if(view==='songs')slist()});
