@@ -144,7 +144,7 @@ body.phone #phone{display:block}
 .fact{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;text-align:left}.fact .chk{margin:0;font-size:14px}
 .filebtn{display:flex;align-items:center;justify-content:center;border-radius:12px;min-height:56px;cursor:pointer;font-weight:700}
 .phbtn{padding:4px;min-height:0}.phbtn img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
-#unlock{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;background:var(--gold);color:#2b0a16;font-weight:700;border-radius:99px;padding:12px 24px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#unlock{animation:upulse 1.6s ease-in-out infinite;font-size:18px;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;background:var(--gold);color:#2b0a16;font-weight:700;border-radius:99px;padding:12px 24px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 @media(max-width:900px){.menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .noside .grid{grid-template-columns:1fr}.noside .side{display:none}
 .home{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center;flex:1;padding-top:40px}
@@ -232,6 +232,7 @@ img.stk{object-fit:contain!important;border-radius:0!important;background:none!i
 .home.hasg{padding-top:14px;flex:0 0 auto}.home.hasg .qr{width:min(30vh,300px)}.stage:fullscreen .home.hasg .qr{width:min(32vh,330px)}.home.hasg .htitle,.stage:fullscreen .home.hasg .htitle{font-size:clamp(34px,5.2vw,90px)}
 .dlamp{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:1px;background:#ff4d5e;box-shadow:0 0 6px 2px rgba(255,77,94,.75)}.dlamp.on{background:#45f08a;box-shadow:0 0 6px 2px rgba(69,240,138,.8)}
 .doff .dfig{opacity:.45;filter:grayscale(.6)}
+@keyframes upulse{0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 0 0 rgba(255,211,122,.7)}50%{box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 0 14px rgba(255,211,122,0)}}
 .phdance{display:flex;justify-content:center;padding:56px 0 14px;transform:scale(1.15);transform-origin:50% 100%}
 .dancer{animation:none!important}.dancer *{animation:none!important}
 .dfig{position:absolute;inset:0;transform-origin:55px 186px;will-change:transform}
@@ -257,7 +258,7 @@ img.stk{object-fit:contain!important;border-radius:0!important;background:none!i
 <section class="view" id="v-set" hidden><div class="cols"><div class="card"><h3>🔒 Вход в игру</h3><div id="passBox"></div></div><div class="card"><h3>📷 Фото гостей</h3><div id="arcBox"></div></div><div class="card"><h3>🎉 Приветствие гостей</h3><div id="welBox"></div></div><div class="card"><h3>🎵 Фоновая музыка</h3><div id="bgmBox"></div></div><div class="card"><h3>💾 Резервная копия</h3><div id="bkBox"></div></div><div class="card"><h3>Правила раундов и звук</h3><div id="setBox"></div></div>
  <div class="card"><h3>Игра</h3><p class="note">«Новая игра» — очки и команды обнуляются, игроки остаются. «Сбросить всё» — убрать и игроков.</p><div class="row"><button id="gNew">Новая игра</button><button class="no" id="gReset">Сбросить всё</button></div></div></div></section>
 </div>
-<button id="unlock" hidden>🔊 Нажмите, чтобы включить звук на этом экране</button>
+<button id="unlock" hidden>🔊 Нажмите в любом месте, чтобы включить музыку</button>
 <div id="phone"><div id="phHead"></div><div id="phBody"></div></div>
 <script>
 {
@@ -322,7 +323,7 @@ function qrSvg(t){try{return QRM.svg(t)}catch(e){return ''}}
 let NETST='wait',KICKARM=null;
 function hostNet(onMsg,onGone){let code;try{code=localStorage.getItem('meloman-code')}catch(e){}
  if(!code){code=Math.random().toString(36).slice(2,8);try{localStorage.setItem('meloman-code',code)}catch(e){}}
- const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132214';
+ const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132217';
  if(!JOIN)JOIN=link()+(window.Peer||!QS.get('local')?'':'&local=1');
  if(!window.Peer&&!QS.get('local')&&!hostNet.waited){hostNet.w=(hostNet.w||0)+1;if(hostNet.w<40){setTimeout(()=>hostNet(onMsg,onGone),200);return}}
  if(window.Peer&&!QS.get('local')){const conns=new Map();let tries=0;JOIN=link();NETST='wait';
@@ -677,7 +678,9 @@ function settings(){arcUi();$('#passBox').innerHTML=`<label for="passIn">Пар�
  $('#welBox').innerHTML=`<p class="note">Играет, когда новый гость входит в игру. Если файла нет — короткие фанфары.</p><label for="welF">Песня (mp3)</label><input type="file" id="welF" accept="audio/*"><div class="row" style="margin:8px 0"><label style="margin:0;flex:1">Начало, секунд<input type="number" id="welStart" min="0" step="1" value="${S.welStart??53}"></label><label style="margin:0;flex:1">Длина, секунд<input type="number" id="welLen" min="2" max="30" step="1" value="${S.welLen??10}"></label></div><p class="note">Звук плавно нарастает в начале и мягко затихает в конце. Фоновая музыка на это время приглушается.</p><div class="row"><button id="welT">▶ Прослушать</button><button id="welDel">Убрать песню</button><span class="note" id="welN"></span></div>`;urlA('welcome').then(u=>{const n=$('#welN');if(n)n.textContent=u?'Песня загружена':'Песня не загружена — будут фанфары'});
  $('#bkBox').innerHTML='<p class="note">Песни, тексты, тайминги, пропуски и настройки. Минусы в копию не входят — их нужно будет загрузить заново.</p><div class="row"><button id="bkSave">⬇ Скачать копию</button><label class="btnlike">⬆ Загрузить копию<input type="file" id="bkLoad" accept=".json,application/json" hidden></label></div><p class="note" id="bkMsg"></p>';$('#setBox').innerHTML=[0,1,2].map(r=>`<div class="row" style="margin:8px 0"><b style="width:86px">Раунд ${r+1}</b><label style="margin:0;flex:1">${r===1?'подмен':'пропусков'}<input type="number" min="1" max="15" data-need="${r}" value="${S.need[r]}"></label><label style="margin:0;flex:1">очков за слово<input type="number" min="0" step="50" data-pts="${r}" value="${S.pts[r]}"></label></div>`).join('')+
  `<label class="chk"><input type="checkbox" id="hlSwap"${S.hlSwap?' checked':''}> Раунд 2: подсвечивать подменённые слова</label><label for="tail">Если конец фрагмента не задан: минус играет после последней строки, секунд</label><input type="number" id="tail" min="0" max="30" value="${S.tail??8}"><label class="chk"><input type="checkbox" id="clap"${S.clap!==false?' checked':''}> Аплодисменты в конце песни</label><label for="clapF">Свой звук аплодисментов</label><input type="file" id="clapF" accept="audio/*"><div class="row" style="margin-top:8px"><button id="clapT">Прослушать аплодисменты</button></div>`}
-function hostInit(){hostNet(onMsg,onGone);{const u=$('#unlock');u.hidden=false;const go=()=>{ac();BG.unlocked=true;u.hidden=true;removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true)};addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)}
+function hostInit(){hostNet(onMsg,onGone);{const u=$('#unlock');u.hidden=false;const go=()=>{ac();BG.unlocked=true;u.hidden=true;removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true)};addEventListener('pointerdown',go,true);addEventListener('keydown',go,true);addEventListener('touchstart',go,true);
+  /* try to start sound without a click: works if the browser allows autoplay for this site */
+  const tryAuto=()=>{if(BG.unlocked)return;try{const c=ac();if(c&&c.state==='running'){go();return}}catch(e){}try{const s=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');s.volume=0;const p=s.play();if(p&&p.then)p.then(()=>{try{ac()}catch(e){}setTimeout(()=>{if(AC&&AC.state==='running')go()},150)}).catch(()=>{})}catch(e){}};setTimeout(tryAuto,400);setTimeout(tryAuto,2000)}
  document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.v};
  addEventListener('hashchange',()=>showView(location.hash.slice(1)));
  $('#v-set').addEventListener('change',e=>{const d=e.target.dataset,id=e.target.id;if(d.need!=null)S.need[+d.need]=Math.max(1,+e.target.value||1);else if(d.pts!=null)S.pts[+d.pts]=Math.max(0,+e.target.value||0);else if(id==='tail')S.tail=Math.max(0,Math.min(30,+e.target.value||0));else if(id==='clap')S.clap=e.target.checked;else if(id==='hlSwap')S.hlSwap=e.target.checked;else if(id==='passIn')S.pass=e.target.value.trim().slice(0,20);else if(id==='bgmOn'){S.bgmOn=e.target.checked}else if(id==='welStart')S.welStart=Math.max(0,+e.target.value||0);else if(id==='welLen')S.welLen=Math.max(2,Math.min(30,+e.target.value||10));else if(id==='welF'&&e.target.files[0]){putA('welcome',e.target.files[0]).then(()=>{$('#welN').textContent='Загружена: '+e.target.files[0].name})}else if(id==='bgmF'&&e.target.files[0]){putA('bgm',e.target.files[0]).then(()=>{$('#bgmN').textContent='Загружена: '+e.target.files[0].name;bgRestart()})}
