@@ -228,6 +228,8 @@ img.stk{object-fit:contain!important;border-radius:0!important;background:none!i
 .fem .torso{left:27px;width:56px;height:74px;border-radius:14px 14px 4px 4px;clip-path:polygon(24% 0,76% 0,100% 100%,0 100%)}
 .fem .leg{width:11px;background:#f2c9a0}.fem .leg.l{left:41px}.fem .leg.r{left:58px}.fem .leg::after{background:#c2185b;width:18px;left:-3px}
 .mal .torso::after{content:'';position:absolute;left:18px;top:4px;width:8px;height:34px;background:#1d1d2b;clip-path:polygon(20% 0,80% 0,100% 80%,50% 100%,0 80%)}
+.floor .dancer{zoom:var(--ds,1)}.floor{align-content:flex-end;min-height:160px}
+.home.hasg{padding-top:14px;flex:0 0 auto}.home.hasg .qr{width:min(30vh,300px)}.stage:fullscreen .home.hasg .qr{width:min(32vh,330px)}.home.hasg .htitle,.stage:fullscreen .home.hasg .htitle{font-size:clamp(34px,5.2vw,90px)}
 .phdance{display:flex;justify-content:center;padding:56px 0 14px;transform:scale(1.15);transform-origin:50% 100%}
 .dancer{animation:none!important}.dancer *{animation:none!important}
 .dfig{position:absolute;inset:0;transform-origin:55px 186px;will-change:transform}
@@ -318,7 +320,7 @@ function qrSvg(t){try{return QRM.svg(t)}catch(e){return ''}}
 let NETST='wait',KICKARM=null;
 function hostNet(onMsg,onGone){let code;try{code=localStorage.getItem('meloman-code')}catch(e){}
  if(!code){code=Math.random().toString(36).slice(2,8);try{localStorage.setItem('meloman-code',code)}catch(e){}}
- const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132147';
+ const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132151';
  if(!JOIN)JOIN=link()+(window.Peer||!QS.get('local')?'':'&local=1');
  if(!window.Peer&&!QS.get('local')&&!hostNet.waited){hostNet.w=(hostNet.w||0)+1;if(hostNet.w<40){setTimeout(()=>hostNet(onMsg,onGone),200);return}}
  if(window.Peer&&!QS.get('local')){const conns=new Map();let tries=0;JOIN=link();NETST='wait';
@@ -502,7 +504,7 @@ function scr(){const ph=GS.ph,P=Object.values(GS.players),on=P.filter(p=>p.on);
   const st=location.protocol==='file:'?'<p class="warn">Файл открыт прямо с компьютера — телефоны так не подключатся. Откройте игру по ссылке Netlify.</p>':NETST==='ok'?'<p class="okc">● Связь с телефонами готова</p>':NETST==='err'?'<p class="warn">Нет связи с сервером подключений — проверьте интернет и обновите страницу.</p>':NETST==='nolib'?'<p class="warn">Не загрузился модуль связи — проверьте интернет и обновите страницу.</p>':'<p class="note">Подключаемся к серверу связи…</p>';
   const L=Object.entries(GS.ps||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
   return `<svg class="garl" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 Q40 50 80 24 T160 24 T240 24 T320 24 T400 24 T480 24 T560 24 T640 24 T720 24 T800 24 T880 24 T960 24 T1040 24 T1120 24 T1200 20" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none"/>${bulbs}</svg>
-  <div class="home"><div class="hleft"><div class="htitle">Новогоднее<br>шоу</div><p class="hsub">Наведите камеру телефона на QR-код, впишите имя${S.pass?' и пароль':''} — и вы в игре!</p>${S.pass?`<p class="passline">🔒 ${S.showPass?'Пароль: <b>'+esc(S.pass)+'</b>':'Вход по паролю — спросите у ведущего'}</p>`:''}
+  <div class="home${on.length?' hasg':''}"><div class="hleft"><div class="htitle">Новогоднее<br>шоу</div><p class="hsub">Наведите камеру телефона на QR-код, впишите имя${S.pass?' и пароль':''} — и вы в игре!</p>${S.pass?`<p class="passline">🔒 ${S.showPass?'Пароль: <b>'+esc(S.pass)+'</b>':'Вход по паролю — спросите у ведущего'}</p>`:''}
   <div class="chips">${P.length?P.map(p=>`<span class="chip pchip${p.on?'':' off'}${GS.admin===p.pid?' isadm':''}"><button class="pname" data-adm="${esc(p.pid)}" title="Назначить ведущим">${pav(p.pid)}${GS.admin===p.pid?'★ ':''}${esc(p.name)}</button><button class="kick${KICKARM===p.pid?' armed':''}" data-kick="${esc(p.pid)}" title="Удалить из игры">${KICKARM===p.pid?'удалить?':'✕'}</button></span>`).join(''):'<span class="note">Ждём первых гостей…</span>'}</div>
   ${P.length?`<p class="note">В игре: ${on.length}. Нажмите на имя, чтобы назначить ведущего ★ — он управляет шоу со своего телефона.</p>`:''}${L.length?`<p class="leaders">🏆 ${L.map(([p,v],i)=>`${['🥇','🥈','🥉'][i]} ${esc(pname(p))} — ${v}`).join(' · ')}</p>`:''}
   <div class="row hbtns"><button class="gold xl" data-c="start">🎮 Игры ▶</button><button data-c="pass">🔑 ${S.pass?'Пароль: вкл':'Пароль'}</button><button data-c="bgm">${S.bgmOn===false?'🔇 Музыка: выкл':'🎵 Музыка: вкл'}</button><button data-c="fs">⛶ На весь экран</button></div></div>
@@ -1299,6 +1301,13 @@ function dzFrame(){requestAnimationFrame(dzFrame);if(window.__dzOff)return;const
   pt.kL.style.transform=`rotate(${cur.kL.toFixed(1)}deg)`;pt.kR.style.transform=`rotate(${(-cur.kR).toFixed(1)}deg)`}}
 requestAnimationFrame(dzFrame);
 if(new URLSearchParams(location.search).has('dancetest'))setTimeout(()=>{window.__dzA=dzAnalyze;window.__dzC=()=>({...dzClock(),Es:DZ.E,calm:DZ.calm});window.__dzW=u=>{WELA=new Audio(u);return WELA};document.body.innerHTML='<div class="floor" id="dt" style="gap:30px 30px;padding:40px"></div>';const d=document.getElementById('dt');['sway',...MVN].forEach((m,i)=>{d.insertAdjacentHTML('beforeend',dancerOf({pid:'t'+i,name:m,sx:i%2?'f':'m',av:i%17}));d.lastChild.dataset.mv=m})},300);
+
+/* make the dance floor fill the free space at the bottom of the TV */
+function fitFloor(){if(IS_PHONE)return;const fl=document.querySelector('#scr .floor');if(!fl||!fl.offsetParent)return;const n=fl.children.length;if(!n)return;
+ const top=fl.getBoundingClientRect().top,H=Math.max(160,window.innerHeight-top-24)-30,W=fl.clientWidth-20;let best=.8;
+ for(let r=1;r<=n;r++){const k=Math.ceil(n/r),s=Math.min(H/(r*232),(W-(k-1)*18)/(k*110));if(s>best)best=s}
+ best=Math.min(2.8,best);const cur=+fl.style.getPropertyValue('--ds')||0;if(Math.abs(cur-best)>.02)fl.style.setProperty('--ds',best.toFixed(2))}
+setInterval(fitFloor,400);addEventListener('resize',fitFloor);
 /* ===== photo archive on the TV computer: every photo from guests' phones is kept ===== */
 const ARC={db:null,dir:null,dirOk:false,n:0};
 function arcDb(){if(ARC.db)return ARC.db;ARC.db=new Promise((res,rej)=>{const r=indexedDB.open('meloman-photos',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('p',{keyPath:'id',autoIncrement:true});d.createObjectStore('kv')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return ARC.db}
