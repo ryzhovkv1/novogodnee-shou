@@ -230,6 +230,8 @@ img.stk{object-fit:contain!important;border-radius:0!important;background:none!i
 .mal .torso::after{content:'';position:absolute;left:18px;top:4px;width:8px;height:34px;background:#1d1d2b;clip-path:polygon(20% 0,80% 0,100% 80%,50% 100%,0 80%)}
 .floor .dancer{zoom:var(--ds,1)}.floor{align-content:flex-end;min-height:160px}
 .home.hasg{padding-top:14px;flex:0 0 auto}.home.hasg .qr{width:min(30vh,300px)}.stage:fullscreen .home.hasg .qr{width:min(32vh,330px)}.home.hasg .htitle,.stage:fullscreen .home.hasg .htitle{font-size:clamp(34px,5.2vw,90px)}
+.dlamp{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:1px;background:#ff4d5e;box-shadow:0 0 6px 2px rgba(255,77,94,.75)}.dlamp.on{background:#45f08a;box-shadow:0 0 6px 2px rgba(69,240,138,.8)}
+.doff .dfig{opacity:.45;filter:grayscale(.6)}
 .phdance{display:flex;justify-content:center;padding:56px 0 14px;transform:scale(1.15);transform-origin:50% 100%}
 .dancer{animation:none!important}.dancer *{animation:none!important}
 .dfig{position:absolute;inset:0;transform-origin:55px 186px;will-change:transform}
@@ -320,7 +322,7 @@ function qrSvg(t){try{return QRM.svg(t)}catch(e){return ''}}
 let NETST='wait',KICKARM=null;
 function hostNet(onMsg,onGone){let code;try{code=localStorage.getItem('meloman-code')}catch(e){}
  if(!code){code=Math.random().toString(36).slice(2,8);try{localStorage.setItem('meloman-code',code)}catch(e){}}
- const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132151';
+ const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132214';
  if(!JOIN)JOIN=link()+(window.Peer||!QS.get('local')?'':'&local=1');
  if(!window.Peer&&!QS.get('local')&&!hostNet.waited){hostNet.w=(hostNet.w||0)+1;if(hostNet.w<40){setTimeout(()=>hostNet(onMsg,onGone),200);return}}
  if(window.Peer&&!QS.get('local')){const conns=new Map();let tries=0;JOIN=link();NETST='wait';
@@ -358,9 +360,10 @@ function onMsg(cid,m){if(!m||typeof m!=='object')return;
   const sec=String(m.sec||'').slice(0,40);
   if(GS.players[id]){if(GS.players[id].sec&&GS.players[id].sec!==sec){NET.send(cid,{t:'deny',why:'taken'});return}}
   else if(S.pass&&String(m.pass||'').trim().toLowerCase()!==String(S.pass).trim().toLowerCase()){NET.send(cid,{t:'deny',why:'pass'});return}CID[cid]=id;
-  const isNew=!GS.players[id];const p=GS.players[id]||(GS.players[id]={pid:id,name,team:null});p.name=name;if(typeof m.ph==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.ph)&&m.ph.length<240000)p.ph=m.ph;else if(m.ph===null)delete p.ph;if(isNew)setTimeout(()=>welcome(id),50);if(!p.sec&&sec)p.sec=sec;p.av=Math.max(0,Math.min(AV.length-1,(+m.av)|0));p.sx=m.sx==='f'?'f':m.sx==='m'?'m':'';p.on=true;p.cid=cid;SENT[id]=new Set();changed();return}
- const pid=CID[cid],me=pid&&GS.players[pid];if(!me)return;
+  const isNew=!GS.players[id];const p=GS.players[id]||(GS.players[id]={pid:id,name,team:null});p.name=name;if(typeof m.ph==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.ph)&&m.ph.length<240000)p.ph=m.ph;else if(m.ph===null)delete p.ph;if(isNew)setTimeout(()=>welcome(id),50);if(!p.sec&&sec)p.sec=sec;p.av=Math.max(0,Math.min(AV.length-1,(+m.av)|0));p.seen=Date.now();p.sx=m.sx==='f'?'f':m.sx==='m'?'m':'';p.on=true;p.cid=cid;SENT[id]=new Set();changed();return}
+ const pid=CID[cid],me=pid&&GS.players[pid];if(!me)return;me.seen=Date.now();if(!me.on||me.cid!==cid){me.on=true;me.cid=cid;changed()}
  switch(m.t){
+  case 'hb':return;
   case 'arch':{if(m.k==='selfie'&&typeof m.d==='string'&&/^data:image\/jpeg;base64,/.test(m.d)&&m.d.length<4000000&&!(me.archN>40)){me.archN=(me.archN||0)+1;arcAdd('селфи',pid,m.d)}return}
   case 'cmd':if(pid===GS.admin)doCmd(String(m.c),m.a);return;
   case 'g':{if(GS.ph!=='g'||!GS.g||!GAMES[GS.g.id])return;const r=GAMES[GS.g.id].msg(GS.g,pid,m);if(r==='quiet')return;break}
@@ -377,6 +380,7 @@ function onMsg(cid,m){if(!m||typeof m!=='object')return;
   case 'mic':if(pid===GS.singer)GS.mic=!!m.on;break;
   default:return}
  changed()}
+setInterval(()=>{if(IS_PHONE||!GS)return;const t=Date.now();let ch=false;for(const p of Object.values(GS.players))if(p.on&&p.seen&&t-p.seen>8000){p.on=false;ch=true}if(ch)changed()},2000);
 function onGone(cid){const pid=CID[cid];if(pid&&GS.players[pid]&&GS.players[pid].cid===cid){GS.players[pid].on=false;changed()}}
 
 /* host: flow */
@@ -504,11 +508,11 @@ function scr(){const ph=GS.ph,P=Object.values(GS.players),on=P.filter(p=>p.on);
   const st=location.protocol==='file:'?'<p class="warn">Файл открыт прямо с компьютера — телефоны так не подключатся. Откройте игру по ссылке Netlify.</p>':NETST==='ok'?'<p class="okc">● Связь с телефонами готова</p>':NETST==='err'?'<p class="warn">Нет связи с сервером подключений — проверьте интернет и обновите страницу.</p>':NETST==='nolib'?'<p class="warn">Не загрузился модуль связи — проверьте интернет и обновите страницу.</p>':'<p class="note">Подключаемся к серверу связи…</p>';
   const L=Object.entries(GS.ps||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
   return `<svg class="garl" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 Q40 50 80 24 T160 24 T240 24 T320 24 T400 24 T480 24 T560 24 T640 24 T720 24 T800 24 T880 24 T960 24 T1040 24 T1120 24 T1200 20" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none"/>${bulbs}</svg>
-  <div class="home${on.length?' hasg':''}"><div class="hleft"><div class="htitle">Новогоднее<br>шоу</div><p class="hsub">Наведите камеру телефона на QR-код, впишите имя${S.pass?' и пароль':''} — и вы в игре!</p>${S.pass?`<p class="passline">🔒 ${S.showPass?'Пароль: <b>'+esc(S.pass)+'</b>':'Вход по паролю — спросите у ведущего'}</p>`:''}
+  <div class="home${P.length?' hasg':''}"><div class="hleft"><div class="htitle">Новогоднее<br>шоу</div><p class="hsub">Наведите камеру телефона на QR-код, впишите имя${S.pass?' и пароль':''} — и вы в игре!</p>${S.pass?`<p class="passline">🔒 ${S.showPass?'Пароль: <b>'+esc(S.pass)+'</b>':'Вход по паролю — спросите у ведущего'}</p>`:''}
   <div class="chips">${P.length?P.map(p=>`<span class="chip pchip${p.on?'':' off'}${GS.admin===p.pid?' isadm':''}"><button class="pname" data-adm="${esc(p.pid)}" title="Назначить ведущим">${pav(p.pid)}${GS.admin===p.pid?'★ ':''}${esc(p.name)}</button><button class="kick${KICKARM===p.pid?' armed':''}" data-kick="${esc(p.pid)}" title="Удалить из игры">${KICKARM===p.pid?'удалить?':'✕'}</button></span>`).join(''):'<span class="note">Ждём первых гостей…</span>'}</div>
   ${P.length?`<p class="note">В игре: ${on.length}. Нажмите на имя, чтобы назначить ведущего ★ — он управляет шоу со своего телефона.</p>`:''}${L.length?`<p class="leaders">🏆 ${L.map(([p,v],i)=>`${['🥇','🥈','🥉'][i]} ${esc(pname(p))} — ${v}`).join(' · ')}</p>`:''}
   <div class="row hbtns"><button class="gold xl" data-c="start">🎮 Игры ▶</button><button data-c="pass">🔑 ${S.pass?'Пароль: вкл':'Пароль'}</button><button data-c="bgm">${S.bgmOn===false?'🔇 Музыка: выкл':'🎵 Музыка: вкл'}</button><button data-c="fs">⛶ На весь экран</button></div></div>
-  <div class="qrwrap">${JOIN?`<div class="qr">${qrSvg(JOIN)}</div><p class="link">${esc(JOIN)}</p>`:'<p class="note">Готовим ссылку…</p>'}${st}</div></div>${on.length?`<div class="floor">${on.map(p=>dancer(p.pid)).join('')}</div>`:''}`}
+  <div class="qrwrap">${JOIN?`<div class="qr">${qrSvg(JOIN)}</div><p class="link">${esc(JOIN)}</p>`:'<p class="note">Готовим ссылку…</p>'}${st}</div></div>${P.length?`<div class="floor">${P.map(p=>dancer(p.pid,true)).join('')}</div>`:''}`}
  if(ph==='menu'){const card=(id,icon,name,desc)=>{const res=GS.paused&&GS.pg===id;return `<button class="mcard${res?' main':''}" data-c="${res?'resume':'gstart'}" data-a="${id}"><span class="micon2">${icon}</span><span class="mt">${esc(name)}</span><span>${esc(desc)}</span><b>${res?'Продолжить ▶':'Играть ▶'}</b></button>`};
   return `<div class="ghead"><button data-c="toLobby">← Главный экран</button><h1>Выберите игру</h1><span class="note">В игре: ${on.length}</span></div>
   <div class="menu">${card('mel','🎤','Меломан','Караоке с подвохом: пропущенные и подменённые слова, телефон вместо микрофона')}${Object.entries(GAMES).map(([id,G])=>card(id,G.icon,G.name,G.desc)).join('')}</div>`}
@@ -572,6 +576,8 @@ let RAWSF=null;let SEX='';try{SEX=localStorage.getItem('meloman-sex')||''}catch(
 let STEP='';let JOINED=false;try{JOINED=localStorage.getItem('meloman-joined')===CODE_IN}catch(e){}
 const setJoined=v=>{JOINED=v;try{v?localStorage.setItem('meloman-joined',CODE_IN):localStorage.removeItem('meloman-joined')}catch(e){}};
 if(QS.get('local')&&QS.get('pid')&&QS.get('name'))JOINED=true;
+setInterval(()=>{if(IS_PHONE&&JOINED&&NAME&&PCON)try{NET.send({t:'hb'})}catch(e){}},3000);
+document.addEventListener('visibilitychange',()=>{if(IS_PHONE&&!document.hidden&&JOINED&&NAME&&PCON)try{NET.send({t:'hb'})}catch(e){}});
 const hello=()=>{if(NAME&&JOINED)NET.send({t:'hello',pid:PID,name:NAME,sx:SEX,av:AVSEL,pass:PASS,sec:SEC,ph:SELFIE||null})};
 function micStart(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){PMSG='Этот браузер не распознаёт речь. Откройте ссылку в Chrome (Android) или Safari (iPhone).';renderPhone();return}
  REC_ON=true;const r=new R();r.lang='ru-RU';r.continuous=true;r.interimResults=true;
@@ -1162,9 +1168,9 @@ function gSubmit(kind){const v=V&&V.g;if(!v)return;
 const DCOL=['#e0244a','#2f7de1','#2e9e5b','#7a3fb0','#e0761f','#19b5c9','#d9415e','#b5852b'];
 const hsh=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 function headOf(p){return p&&p.ph?`<img${isStk(p.ph)?' class="stk"':''} src="${p.ph}" alt="">`:avSvg(p?p.av||0:0)}
-function dancerOf(p){const h=hsh(p.pid),c=DCOL[h%DCOL.length];
- return `<div class="dancer${p.sx==='f'?' fem':p.sx==='m'?' mal':''}" data-pid="${esc(p.pid)}" style="--c:${c}"><div class="dfig"><div class="arm l"><i class="fa"></i></div><div class="arm r"><i class="fa"></i></div><div class="leg l"><i class="sh"></i></div><div class="leg r"><i class="sh"></i></div><div class="torso"></div><div class="dhead">${headOf(p)}</div></div><div class="dname">${esc(p.name||'')}</div></div>`}
-function dancer(pid){const p=GS.players[pid];return p?dancerOf(p):''}
+function dancerOf(p,lamp){const h=hsh(p.pid),c=DCOL[h%DCOL.length];
+ return `<div class="dancer${lamp&&!p.on?' doff':''}${p.sx==='f'?' fem':p.sx==='m'?' mal':''}" data-pid="${esc(p.pid)}" style="--c:${c}"><div class="dfig"><div class="arm l"><i class="fa"></i></div><div class="arm r"><i class="fa"></i></div><div class="leg l"><i class="sh"></i></div><div class="leg r"><i class="sh"></i></div><div class="torso"></div><div class="dhead">${headOf(p)}</div></div><div class="dname">${lamp?`<i class="dlamp${p.on?' on':''}" title="${p.on?'На связи':'Не на связи'}"></i>`:''}${esc(p.name||'')}</div></div>`}
+function dancer(pid,lamp){const p=GS.players[pid];return p?dancerOf(p,lamp):''}
 
 /* welcome queue */
 const WELQ=[];let WELT=0;
@@ -1290,7 +1296,7 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)');
 function dzFrame(){requestAnimationFrame(dzFrame);if(window.__dzOff)return;const els=document.getElementsByClassName('dancer');if(!els.length)return;
  const now=performance.now(),dt=Math.min(.1,(now-(DZ.last||now))/1000);DZ.last=now;const ck=dzClock(),b=ck.b,E0=window.__dzE??(RM.matches?.15:ck.E);DZ.E=(DZ.E??E0)+(E0-(DZ.E??E0))*Math.min(1,dt*(E0>(DZ.E??0)?4:1.5));const E=DZ.E;DZ.calm=DZ.calm?E<.3:E<.18;const lite=DZ.calm&&ck.lite&&!window.__dzE,calm=DZ.calm&&!lite,k=lite?.22:.35+.65*Math.min(1,E);
  for(const el of els){const pid=el.dataset.pid||'x',pt=dzParts(el);if(!pt)continue;const mv=dzMove(pid,b);
-  const fm=el.dataset.mv,bb=(window.__dzb??b)+(fm?0:(hsh(pid)%3)*.02),tg=MOVES[fm||(calm?'sway':mv)](bb),cur=DZ.pose.get(el)||{...P0},f=Math.min(1,dt*(calm?2.2:lite?5:16));
+  const fm=el.dataset.mv,bb=(window.__dzb??b)+(fm?0:(hsh(pid)%3)*.02),tg=MOVES[fm||(calm||el.classList.contains('doff')?'sway':mv)](bb),cur=DZ.pose.get(el)||{...P0},f=Math.min(1,dt*(calm?2.2:lite?5:16));
   for(const key in P0){const t=P0[key]+((tg[key]??P0[key])-P0[key])*k;let c=cur[key];if(key==='aR'||key==='aL'){let d=t-c;d=((d+540)%360)-180;c+=d*f}else c+=(t-c)*f;cur[key]=c}
   DZ.pose.set(el,cur);
   pt.fig.style.transform=`translate(${cur.x.toFixed(1)}px,${cur.y.toFixed(1)}px) rotate(${cur.r.toFixed(1)}deg)`;
