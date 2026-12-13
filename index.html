@@ -343,7 +343,7 @@ function qrSvg(t){try{return QRM.svg(t)}catch(e){return ''}}
 let NETST='wait',KICKARM=null;
 function hostNet(onMsg,onGone){let code;try{code=localStorage.getItem('meloman-code')}catch(e){}
  if(!code){code=Math.random().toString(36).slice(2,8);try{localStorage.setItem('meloman-code',code)}catch(e){}}
- const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132231';
+ const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132318';
  if(!JOIN)JOIN=link()+(window.Peer||!QS.get('local')?'':'&local=1');
  if(!window.Peer&&!QS.get('local')&&!hostNet.waited){hostNet.w=(hostNet.w||0)+1;if(hostNet.w<40){setTimeout(()=>hostNet(onMsg,onGone),200);return}}
  if(window.Peer&&!QS.get('local')){const conns=new Map();let tries=0;JOIN=link();NETST='wait';
@@ -515,6 +515,8 @@ function frame(){requestAnimationFrame(frame);if(IS_PHONE||view!=='show'||!$('#l
  if(nb&&t>endW+1.2&&lt(s,cur+1)-t>1){const B=line(s,cur+1,-1),[mh,ms]=more(cur+2,3);setLyr(`<p class="gap">♪ ♪ ♪</p><p class="l1">${B.h}</p>`+mh,'gap'+cur+'|'+ms);return}
  const A=line(s,cur,t),[mh,ms]=more(cur+1,3);setLyr(`<p class="l1">${A.h}</p>`+mh,A.s+'|'+ms);
  const e=document.querySelector('#lyr .w.act');if(e)e.style.setProperty('--f',(A.f*100).toFixed(1)+'%')}
+/* stop the fragment at its end time even if the lyrics screen is not drawn or the tab is in the background */
+setInterval(()=>{if(IS_PHONE||!ST.id||!ST.play||ST.over)return;const s=songById(ST.id);if(!s)return;const n=s.lines.length;const endT=typeof s.to==='number'?s.to:n?wst(s,n-1)[toks(s.lines[n-1].text).length]+(S.tail??8):null;if(endT!=null&&now()>=endT)stageFinish()},100);
 au.onended=()=>{if(SY.on){syncEnd();return}if(ST.play)stageFinish()};
 
 /* host: render */
@@ -795,6 +797,8 @@ function synthClap(){const c=ac();if(!c)return;const sr=c.sampleRate,dur=5.5,buf
  const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=400;const g=c.createGain();g.gain.value=1.4;
  src.connect(hp);hp.connect(f);f.connect(g);g.connect(c.destination);src.start()}
 function playClap(){urlA('applause').then(u=>{if(u){const a=new Audio(u);a.play().catch(()=>synthClap())}else synthClap()})}
+const tParse=v=>{v=String(v??'').trim().replace(/,/g,'.').replace(/[^0-9.:]/g,'');if(!v)return null;let t=0;for(const x of v.split(':')){const n=parseFloat(x||'0');if(isNaN(n))return null;t=t*60+n}return t};
+const tFmt=v=>{const m=Math.floor(v/60),s=v-m*60;return m+':'+(s<10?'0':'')+(Math.round(s*10)/10)};
 /* songs editor */
 let edId=null;const SY={on:false,k:0,s:null};
 function stat(s){const tl=s.lines.length>0,tm=tl&&s.lines.every(l=>typeof l.t==='number'),need=S.need[s.round-1];
@@ -821,8 +825,8 @@ function editor(){const op=document.getElementById('ePl');if(op)op.pause();const
   <h3 style="margin-top:18px">Фрагмент для конкурса</h3>
   <p class="note">Включите минус, поставьте на паузу в нужный момент и нажмите «Сейчас». С «Начала» минус стартует на сцене, на «Конце» затихает и звучат аплодисменты. Если конец пустой, музыка затихнет через ${S.tail??8} с после последней строки.</p>
   <audio id="ePl" controls preload="metadata" style="width:100%"></audio>
-  <div class="tl"><b>Начало</b><div class="row"><input id="eFrom" type="number" step="0.1" min="0" inputmode="decimal" style="flex:1;min-width:90px" placeholder="0" value="${typeof s.from==='number'?s.from:''}"><button id="eFromNow">Сейчас</button></div></div>
-  <div class="tl"><b>Конец</b><div class="row"><input id="eTo" type="number" step="0.1" min="0" inputmode="decimal" style="flex:1;min-width:90px" placeholder="авто" value="${typeof s.to==='number'?s.to:''}"><button id="eToNow">Сейчас</button></div></div>
+  <div class="tl"><b>Начало</b><div class="row"><input id="eFrom" type="text" autocomplete="off" style="flex:1;min-width:90px" placeholder="0:00" value="${typeof s.from==='number'?tFmt(s.from):''}"><button id="eFromNow">Сейчас</button></div></div>
+  <div class="tl"><b>Конец</b><div class="row"><input id="eTo" type="text" autocomplete="off" style="flex:1;min-width:90px" placeholder="например 2:15" value="${typeof s.to==='number'?tFmt(s.to):''}"><button id="eToNow">Сейчас</button></div></div>
   <div class="row" style="margin-top:8px"><button id="eToTest">Проверить концовку</button><span class="note" id="eFrag"></span></div></div>
  <div class="card blk"><h3 id="bH"></h3>
   <p class="note" id="bNote"></p>
@@ -843,7 +847,7 @@ function editor(){const op=document.getElementById('ePl');if(op)op.pause();const
  $('#sM').onclick=()=>shift(-.3);$('#sP').onclick=()=>shift(.3);
  const pl=$('#ePl'),mmss=v=>typeof v==='number'?Math.floor(v/60)+':'+String((v%60).toFixed(1)).padStart(4,'0'):'—',frag=()=>{$('#eFrag').textContent='Фрагмент: '+mmss(s.from||0)+' → '+(typeof s.to==='number'?mmss(s.to):'авто')};frag();
  urlA(s.id).then(u=>{if(u)pl.src=u;else $('#eFrag').textContent='Сначала загрузите минус'});
- const setT=(k,v)=>{s[k]=v===''||v==null||isNaN(+v)?null:Math.max(0,+(+v).toFixed(1));$(k==='from'?'#eFrom':'#eTo').value=s[k]??'';up();frag()};
+ const setT=(k,v)=>{const t=typeof v==='number'?v:tParse(v);s[k]=t==null?null:Math.max(0,+t.toFixed(1));$(k==='from'?'#eFrom':'#eTo').value=s[k]==null?'':tFmt(s[k]);up();frag()};
  $('#eFrom').onchange=e=>setT('from',e.target.value);$('#eTo').onchange=e=>setT('to',e.target.value);
  $('#eFromNow').onclick=()=>setT('from',pl.currentTime);$('#eToNow').onclick=()=>setT('to',pl.currentTime);
  $('#eToTest').onclick=()=>{if(!pl.src)return;ac();const end=typeof s.to==='number'?s.to:null;if(end==null){$('#eFrag').textContent='Сначала задайте конец';return}
