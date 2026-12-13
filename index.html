@@ -219,6 +219,8 @@ body.phone #phone{display:block}
 .sfprev{width:96px;height:96px;border-radius:50%;overflow:hidden;border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:42px;background:rgba(0,0,0,.3)}.sfprev img{width:100%;height:100%;object-fit:cover}
 #phHead img.av{object-fit:cover}
 img.av{object-fit:cover}
+.cropbox{position:relative;width:min(300px,82vw);aspect-ratio:1;margin:10px auto;border-radius:18px;overflow:hidden;background:#000;touch-action:none}.cropbox canvas{width:100%;height:100%;display:block;touch-action:none}.cropbox svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+img.stk{object-fit:contain!important;border-radius:0!important;background:none!important}.dhead:has(img.stk){border:0;border-radius:0;background:none;overflow:visible;width:66px;height:66px;left:22px;top:-6px}.sfprev:has(img.stk){border:0;border-radius:0;background:none}
 .phdance{display:flex;justify-content:center;padding:56px 0 14px;transform:scale(1.15);transform-origin:50% 100%}
 @media(prefers-reduced-motion:reduce){.dancer,.dancer *,.conf i{animation:none!important}}
 @media(prefers-reduced-motion:reduce){#snow{display:none}}
@@ -281,7 +283,7 @@ if(GS)GS.ban={};
 const team=id=>GS.teams.find(t=>t.id===id);
 const tname=id=>{const t=team(id);return t?t.name:'—'};
 const pname=pid=>GS.players[pid]?GS.players[pid].name:'Игрок';
-const pav=(pid,c)=>{const p=GS.players[pid];return p&&p.ph?`<img class="av" src="${p.ph}" alt="">`:avSvg(p?p.av||0:0,c)};
+const pav=(pid,c)=>{const p=GS.players[pid];return p&&p.ph?`<img class="av${isStk(p.ph)?' stk':''}" src="${p.ph}" alt="">`:avSvg(p?p.av||0:0,c)};
 const roundSongs=r=>S.songs.filter(s=>s.round===r&&s.lines.length);
 const picksR=()=>GS.picks[GS.r]||(GS.picks[GS.r]={});
 const orderR=()=>GS.order[GS.r]||(GS.order[GS.r]=[]);
@@ -299,7 +301,7 @@ function qrSvg(t){try{return QRM.svg(t)}catch(e){return ''}}
 let NETST='wait',KICKARM=null;
 function hostNet(onMsg,onGone){let code;try{code=localStorage.getItem('meloman-code')}catch(e){}
  if(!code){code=Math.random().toString(36).slice(2,8);try{localStorage.setItem('meloman-code',code)}catch(e){}}
- const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132117';
+ const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132120';
  if(!JOIN)JOIN=link()+(window.Peer||!QS.get('local')?'':'&local=1');
  if(!window.Peer&&!QS.get('local')&&!hostNet.waited){hostNet.w=(hostNet.w||0)+1;if(hostNet.w<40){setTimeout(()=>hostNet(onMsg,onGone),200);return}}
  if(window.Peer&&!QS.get('local')){const conns=new Map();let tries=0;JOIN=link();NETST='wait';
@@ -337,7 +339,7 @@ function onMsg(cid,m){if(!m||typeof m!=='object')return;
   const sec=String(m.sec||'').slice(0,40);
   if(GS.players[id]){if(GS.players[id].sec&&GS.players[id].sec!==sec){NET.send(cid,{t:'deny',why:'taken'});return}}
   else if(S.pass&&String(m.pass||'').trim().toLowerCase()!==String(S.pass).trim().toLowerCase()){NET.send(cid,{t:'deny',why:'pass'});return}CID[cid]=id;
-  const isNew=!GS.players[id];const p=GS.players[id]||(GS.players[id]={pid:id,name,team:null});p.name=name;if(typeof m.ph==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m.ph)&&m.ph.length<90000)p.ph=m.ph;else if(m.ph===null)delete p.ph;if(isNew)setTimeout(()=>welcome(id),50);if(!p.sec&&sec)p.sec=sec;p.av=Math.max(0,Math.min(AV.length-1,(+m.av)|0));p.on=true;p.cid=cid;SENT[id]=new Set();changed();return}
+  const isNew=!GS.players[id];const p=GS.players[id]||(GS.players[id]={pid:id,name,team:null});p.name=name;if(typeof m.ph==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.ph)&&m.ph.length<240000)p.ph=m.ph;else if(m.ph===null)delete p.ph;if(isNew)setTimeout(()=>welcome(id),50);if(!p.sec&&sec)p.sec=sec;p.av=Math.max(0,Math.min(AV.length-1,(+m.av)|0));p.on=true;p.cid=cid;SENT[id]=new Set();changed();return}
  const pid=CID[cid],me=pid&&GS.players[pid];if(!me)return;
  switch(m.t){
   case 'cmd':if(pid===GS.admin)doCmd(String(m.c),m.a);return;
@@ -558,11 +560,12 @@ function micStart(){const R=window.SpeechRecognition||window.webkitSpeechRecogni
 function micStop(){REC_ON=false;try{REC&&REC.stop()}catch(e){}REC=null;NET.send({t:'mic',on:false})}
 function renderPhone(){const B=$('#phBody');if(!B)return;const me=V&&V.players.find(p=>p.pid===PID),myT=me&&me.team&&V.teams.find(t=>t.id===me.team),adm=V&&V.admin===PID;
  const tn=id=>{const t=V.teams.find(x=>x.id===id);return t?t.name:'—'},pn=id=>{const p=V.players.find(x=>x.pid===id);return p?p.name:'Игрок'};
- $('#phHead').innerHTML=`${NAME?(SELFIE?`<img class="av" src="${SELFIE}" alt="">`:avSvg(AVSEL)):''}<b>${esc(NAME||'Гость')}</b>${V&&V.ps&&V.ps[PID]?` · ⭐${V.ps[PID]}`:''}${myT&&V.ph!=='g'?` · ${esc(myT.name)} · <span class="sc">${myT.score}</span>`:''}${adm?' · <span class="admb">★ админ</span>':''}<span class="conn${PCON?' on':''}">${PCON?'на связи':'подключаемся…'}</span>`;
+ $('#phHead').innerHTML=`${NAME?(SELFIE?`<img class="av${isStk(SELFIE)?' stk':''}" src="${SELFIE}" alt="">`:avSvg(AVSEL)):''}<b>${esc(NAME||'Гость')}</b>${V&&V.ps&&V.ps[PID]?` · ⭐${V.ps[PID]}`:''}${myT&&V.ph!=='g'?` · ${esc(myT.name)} · <span class="sc">${myT.score}</span>`:''}${adm?' · <span class="admb">★ админ</span>':''}<span class="conn${PCON?' on':''}">${PCON?'на связи':'подключаемся…'}</span>`;
  if(WAITING&&!me){B.innerHTML=`<h2>Стучимся в лобби…</h2><div class="bigicon">🚪</div><p>Ведущий скоро вас впустит. Не закрывайте страницу.</p>`;return}
  if(DENIED&&(DENY==='kicked'||DENY==='ban')){B.innerHTML=`<h2>${esc(PMSG)}</h2><p class="note">Если это ошибка — можно войти снова.</p><button class="gold big" id="phRejoin">Войти снова</button>`;return}
- if((!me||!JOINED)&&STEP==='confirm'&&NAME){const c=DCOL[hsh(PID)%DCOL.length];B.innerHTML=`<h2>Так вы будете танцевать на большом экране</h2><div class="phdance"><div class="dancer ds${hsh(PID)%4}" style="--c:${c}"><div class="dhead">${SELFIE?`<img src="${SELFIE}" alt="">`:avSvg(AVSEL)}</div><div class="arm l"></div><div class="arm r"></div><div class="torso"></div><div class="leg l"></div><div class="leg r"></div><div class="dname">${esc(NAME)}</div></div></div>${DENIED&&DENY==='pass'?`<label for="phPass">Пароль</label><input id="phPass" maxlength="20" autocomplete="off" value="${esc(PASS)}" placeholder="Пароль от ведущего">`:''}<button class="ok big" id="phConfirm">✅ Подтвердить участие</button><button id="phBack">← Изменить имя или фото</button>${PMSG?`<p class="note">${esc(PMSG)}</p>`:''}`;return}
- if(!NAME||!me||!JOINED){B.innerHTML=`<h2>Добро пожаловать!</h2><label for="phName">Ваше имя</label><input id="phName" maxlength="20" autocomplete="nickname" value="${esc(NAME)}" placeholder="Например, Маша">${DENIED&&DENY==='pass'?`<label for="phPass">Пароль</label><input id="phPass" maxlength="20" autocomplete="off" value="${esc(PASS)}" placeholder="Пароль от ведущего">`:''}<div class="selfie"><div class="sfprev">${SELFIE?`<img src="${SELFIE}" alt="Ваше селфи">`:'<span>🤳</span>'}</div><div><b>Сделайте селфи</b><p class="note">Ваше лицо будет танцевать на большом экране! Держите лицо в центре кадра.</p><label class="gold filebtn">📸 ${SELFIE?'Переснять':'Сделать селфи'}<input type="file" id="selfieIn" accept="image/*" capture="user" hidden></label>${SELFIE?'<button id="selfieDel" class="sm">Без селфи</button>':''}</div></div><p class="note">${SELFIE?'Аватарка — на случай, если селфи не загрузится:':'Или выберите аватарку:'}</p><div class="avgrid">${AV.map((a,i)=>`<button class="avb${i===AVSEL?' on':''}" data-avs="${i}" title="${esc(a.n)}">${avSvg(i)}<small>${esc(a.n)}</small></button>`).join('')}</div><button class="gold big" id="phGo"${SFBUSY?' disabled':''}>${SFBUSY?'Обрабатываем селфи…':'Дальше ▶'}</button>${PMSG?`<p class="note">${esc(PMSG)}</p>`:''}`;return}
+ if(CROP){cropScreen(B);return}
+ if((!me||!JOINED)&&STEP==='confirm'&&NAME){const c=DCOL[hsh(PID)%DCOL.length];B.innerHTML=`<h2>Так вы будете танцевать на большом экране</h2><div class="phdance"><div class="dancer ds${hsh(PID)%4}" style="--c:${c}"><div class="dhead">${SELFIE?`<img${isStk(SELFIE)?' class="stk"':''} src="${SELFIE}" alt="">`:avSvg(AVSEL)}</div><div class="arm l"></div><div class="arm r"></div><div class="torso"></div><div class="leg l"></div><div class="leg r"></div><div class="dname">${esc(NAME)}</div></div></div>${DENIED&&DENY==='pass'?`<label for="phPass">Пароль</label><input id="phPass" maxlength="20" autocomplete="off" value="${esc(PASS)}" placeholder="Пароль от ведущего">`:''}<button class="ok big" id="phConfirm">✅ Подтвердить участие</button><button id="phBack">← Изменить имя или фото</button>${PMSG?`<p class="note">${esc(PMSG)}</p>`:''}`;return}
+ if(!NAME||!me||!JOINED){B.innerHTML=`<h2>Добро пожаловать!</h2><label for="phName">Ваше имя</label><input id="phName" maxlength="20" autocomplete="nickname" value="${esc(NAME)}" placeholder="Например, Маша">${DENIED&&DENY==='pass'?`<label for="phPass">Пароль</label><input id="phPass" maxlength="20" autocomplete="off" value="${esc(PASS)}" placeholder="Пароль от ведущего">`:''}<div class="selfie"><div class="sfprev">${SELFIE?`<img${isStk(SELFIE)?' class="stk"':''} src="${SELFIE}" alt="Ваше селфи">`:'<span>🤳</span>'}</div><div><b>Сделайте селфи</b><p class="note">Ваше лицо будет танцевать на большом экране! Держите лицо в центре кадра.</p><label class="gold filebtn">📸 ${SELFIE?'Переснять':'Сделать селфи'}<input type="file" id="selfieIn" accept="image/*" capture="user" hidden></label>${SELFIE?'<button id="selfieDel" class="sm">Без селфи</button>':''}</div></div><p class="note">${SELFIE?'Аватарка — на случай, если селфи не загрузится:':'Или выберите аватарку:'}</p><div class="avgrid">${AV.map((a,i)=>`<button class="avb${i===AVSEL?' on':''}" data-avs="${i}" title="${esc(a.n)}">${avSvg(i)}<small>${esc(a.n)}</small></button>`).join('')}</div><button class="gold big" id="phGo"${SFBUSY?' disabled':''}>${SFBUSY?'Обрабатываем селфи…':'Дальше ▶'}</button>${PMSG?`<p class="note">${esc(PMSG)}</p>`:''}`;return}
  if(REC_ON&&!(V.song&&V.song.singer===PID&&['ready','sing'].includes(V.ph)))micStop();
  let h='';const ph=V.ph,rb=V.rb;
  if(ph==='lobby')h=`<h2>Вы в игре!</h2><p>Ждём, пока все подключатся.</p><div class="chips">${V.players.map(p=>`<span class="chip${p.on?'':' off'}">${esc(p.name)}</span>`).join('')}</div><button id="phRename">Изменить имя или аватарку</button>`;
@@ -1130,7 +1133,7 @@ function gSubmit(kind){const v=V&&V.g;if(!v)return;
 /* ===== selfie dancers, welcome overlay, background music ===== */
 const DCOL=['#e0244a','#2f7de1','#2e9e5b','#7a3fb0','#e0761f','#19b5c9','#d9415e','#b5852b'];
 const hsh=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
-function headOf(p){return p&&p.ph?`<img src="${p.ph}" alt="">`:avSvg(p?p.av||0:0)}
+function headOf(p){return p&&p.ph?`<img${isStk(p.ph)?' class="stk"':''} src="${p.ph}" alt="">`:avSvg(p?p.av||0:0)}
 function dancer(pid){const p=GS.players[pid];if(!p)return'';const h=hsh(pid),c=DCOL[h%DCOL.length];
  return `<div class="dancer ds${h%4}" style="--c:${c};--dl:-${(h%9)/10}s"><div class="dhead">${headOf(p)}</div><div class="arm l"></div><div class="arm r"></div><div class="torso"></div><div class="leg l"></div><div class="leg r"></div><div class="dname">${esc(p.name)}</div></div>`}
 
@@ -1176,7 +1179,30 @@ setInterval(()=>{if(IS_PHONE)return;const w=bgWant();if(w&&!BG.mode)bgStart();el
 /* phone selfie */
 let SELFIE='';try{SELFIE=localStorage.getItem('meloman-selfie')||''}catch(e){}
 let SFBUSY=false;
-function selfieFrom(f){SFBUSY=true;{const n=$('#phName');const k=n?n.value:'';renderPhone();const n2=$('#phName');if(n2)n2.value=k}const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{SFBUSY=false;const s=Math.min(im.width,im.height),sx=(im.width-s)/2,sy=Math.max(0,(im.height-s)/2-s*.08),c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.drawImage(im,sx,sy,s,s,0,0,256,256);SELFIE=c.toDataURL('image/jpeg',.78);try{localStorage.setItem('meloman-selfie',SELFIE)}catch(e){}URL.revokeObjectURL(u);const n=$('#phName');const keepN=n?n.value:'';renderPhone();const n2=$('#phName');if(n2)n2.value=keepN;if(JOINED&&V&&NAME)hello()};im.onerror=()=>{SFBUSY=false;PMSG='Не получилось прочитать фото';renderPhone()};im.src=u}
+let CROP=null,DRAFTN=null;
+const isStk=ph=>typeof ph==='string'&&!ph.startsWith('data:image/jpeg');
+const OV={rx:.34,ry:.435,bx:.375,by:.47};/* inner oval (photo) and outer oval (white border), share of box */
+function cropDraw(x,size,clip){const c=CROP,im=c.im,s0=size/Math.min(im.width,im.height),sc=s0*c.z,w=im.width*sc,h=im.height*sc,cx=size/2+c.x*size,cy=size/2+c.y*size;
+ x.save();if(clip){x.beginPath();x.ellipse(size/2,size/2,OV.rx*size,OV.ry*size,0,0,7);x.clip()}x.drawImage(im,cx-w/2,cy-h/2,w,h);x.restore()}
+function cropPaint(){const cv=$('#cropCv');if(!cv||!CROP)return;const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);cropDraw(x,cv.width,false)}
+function cropMake(){const N=256,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');
+ x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=6;x.shadowOffsetY=2;x.fillStyle='#fff';x.beginPath();x.ellipse(N/2,N/2,OV.bx*N,OV.by*N,0,0,7);x.fill();x.restore();
+ cropDraw(x,N,true);let d=c.toDataURL('image/webp',.86);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/png');return d}
+function cropDone(){const d=cropMake();CROP=null;SELFIE=d;try{localStorage.setItem('meloman-selfie',SELFIE)}catch(e){}renderPhone();const n=$('#phName');if(n&&DRAFTN!=null)n.value=DRAFTN;DRAFTN=null;if(JOINED&&V&&NAME)hello()}
+function cropScreen(B){B.innerHTML=`<h2>Подгоните лицо в овал</h2><p class="note">Двигайте фото пальцем, размер — ползунком или двумя пальцами</p><div class="cropbox"><canvas id="cropCv" width="560" height="560"></canvas><svg viewBox="0 0 100 100" aria-hidden="true"><defs><mask id="cmk"><rect width="100" height="100" fill="#fff"/><ellipse cx="50" cy="50" rx="${OV.rx*100}" ry="${OV.ry*100}" fill="#000"/></mask></defs><rect width="100" height="100" fill="rgba(20,6,14,.62)" mask="url(#cmk)"/><ellipse cx="50" cy="50" rx="${(OV.rx+OV.bx)*50}" ry="${(OV.ry+OV.by)*50}" fill="none" stroke="#fff" stroke-width="${(OV.bx-OV.rx)*100}"/></svg></div><label for="cropZ">Размер</label><input type="range" id="cropZ" min="1" max="3.5" step="0.01" value="${CROP.z}"><button class="ok big" id="cropOk">✅ Готово</button><label class="gold filebtn">📸 Переснять<input type="file" id="selfieIn" accept="image/*" capture="user" hidden></label><button id="cropNo">Отмена</button>`;
+ cropPaint();const cv=$('#cropCv'),pts=new Map();let base=null;
+ const snap=()=>{const a=[...pts.values()];base={x:CROP.x,y:CROP.y,z:CROP.z,a:a.map(p=>({...p})),d:a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0}};
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});snap()});
+ cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!base)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...pts.values()],W=cv.getBoundingClientRect().width;
+  if(a.length>1&&base.d){CROP.z=Math.max(1,Math.min(3.5,base.z*Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/base.d));const zr=$('#cropZ');if(zr)zr.value=CROP.z}
+  else{CROP.x=base.x+(a[0].x-base.a[0].x)/W;CROP.y=base.y+(a[0].y-base.a[0].y)/W}cropPaint()});
+ const up=e=>{pts.delete(e.pointerId);snap()};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ $('#cropZ').addEventListener('input',e=>{CROP.z=+e.target.value;cropPaint()});
+ $('#cropOk').onclick=cropDone;$('#cropNo').onclick=()=>{CROP=null;SFBUSY=false;renderPhone();const n=$('#phName');if(n&&DRAFTN!=null)n.value=DRAFTN;DRAFTN=null}}
+function selfieFrom(f){if(DRAFTN==null){const n=$('#phName');if(n)DRAFTN=n.value}SFBUSY=true;renderPhone();const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{const M=900,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  SFBUSY=false;CROP={im:c,x:0,y:c.height>c.width?.06:0,z:1.15};renderPhone()};
+ im.onerror=()=>{SFBUSY=false;PMSG='Не получилось прочитать фото';renderPhone()};im.src=u}
 
 if(IS_PHONE)phoneInit();else hostInit();
 }
