@@ -254,6 +254,7 @@ img.stk{object-fit:contain!important;border-radius:0!important;background:none!i
 .invs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.invchip{background:rgba(255,211,122,.16);border:1px solid rgba(255,211,122,.4);border-radius:99px;padding:6px 14px;font-size:18px}
 .fnote{text-align:center;margin:6px 0 0}.pfloor{margin-top:4px}.sofanote{font-size:22px;align-self:center}
 .vocbox{margin-top:14px;padding:12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.bulk{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0 14px}
 .phdance{display:flex;justify-content:center;padding:56px 0 14px;transform:scale(1.15);transform-origin:50% 100%}
 .dancer{animation:none!important}.dancer *{animation:none!important}
 .dfig{position:absolute;inset:0;transform-origin:55px 186px;will-change:transform}
@@ -275,7 +276,7 @@ img.stk{object-fit:contain!important;border-radius:0!important;background:none!i
  <div class="stage" id="stage"><div id="scr"></div><div id="welcome" hidden></div></div>
  <aside class="side"><div class="card"><h3>Управление</h3><div id="ctl"></div><button id="fs" style="margin-top:8px">На весь экран</button></div><div class="card"><h3>Игроки</h3><div id="side"></div></div></aside>
 </div></section>
-<section class="view" id="v-songs" hidden><p class="note">По 6 песен на раунд. В игру попадают песни с текстом. Загрузите минус, вставьте текст или файл .lrc, отметьте тайминг и выберите пропуски (раунды 1 и 3) или подмены (раунд 2).</p><div class="songs" id="slist"></div><div id="ed"></div></section>
+<section class="view" id="v-songs" hidden><p class="note">По 6 песен на раунд. В игру попадают песни с текстом. Загрузите минус, вставьте текст или файл .lrc, отметьте тайминг и выберите пропуски (раунды 1 и 3) или подмены (раунд 2).</p><div class="bulk"><label class="gold filebtn">🎵 Загрузить сразу несколько песен<input type="file" id="bulkIn" accept="audio/*" multiple hidden></label><span class="note" id="bulkMsg">Названия возьмутся из имён файлов. Песни без слова «минус» в названии получат галочку «Приглушать голос».</span></div><div class="songs" id="slist"></div><div id="ed"></div></section>
 <section class="view" id="v-set" hidden><div class="cols"><div class="card"><h3>🔒 Вход в игру</h3><div id="passBox"></div></div><div class="card"><h3>📷 Фото гостей</h3><div id="arcBox"></div></div><div class="card"><h3>🎉 Приветствие гостей</h3><div id="welBox"></div></div><div class="card"><h3>🎵 Фоновая музыка</h3><div id="bgmBox"></div></div><div class="card"><h3>💾 Резервная копия</h3><div id="bkBox"></div></div><div class="card"><h3>Правила раундов и звук</h3><div id="setBox"></div></div>
  <div class="card"><h3>Игра</h3><p class="note">«Новая игра» — очки и команды обнуляются, игроки остаются. «Сбросить всё» — убрать и игроков.</p><div class="row"><button id="gNew">Новая игра</button><button class="no" id="gReset">Сбросить всё</button></div></div></div></section>
 </div>
@@ -344,7 +345,7 @@ function qrSvg(t){try{return QRM.svg(t)}catch(e){return ''}}
 let NETST='wait',KICKARM=null;
 function hostNet(onMsg,onGone){let code;try{code=localStorage.getItem('meloman-code')}catch(e){}
  if(!code){code=Math.random().toString(36).slice(2,8);try{localStorage.setItem('meloman-code',code)}catch(e){}}
- const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132352';
+ const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132353';
  if(!JOIN)JOIN=link()+(window.Peer||!QS.get('local')?'':'&local=1');
  if(!window.Peer&&!QS.get('local')&&!hostNet.waited){hostNet.w=(hostNet.w||0)+1;if(hostNet.w<40){setTimeout(()=>hostNet(onMsg,onGone),200);return}}
  if(window.Peer&&!QS.get('local')){const conns=new Map();let tries=0;JOIN=link();NETST='wait';
@@ -879,6 +880,20 @@ function tap(){if(!SY.on)return;const s=SY.s;s.lines[SY.k].t=Math.max(0,+(au.cur
  if(SY.k>=s.lines.length){syncEnd();$('#sTap').textContent='Готово! Проверьте на сцене';slist()}else tapShow()}
 function syncEnd(){if(SY.on){SY.on=false;au.pause()}}
 
+
+/* bulk upload: many audio files at once fill the free song slots */
+function nameFromFile(fn){let n=fn.replace(/\.[a-z0-9]{2,4}$/i,'').replace(/[_]+/g,' ').replace(/\b(z3\.?fm|zaycev\.?net|muzofond|mp3)\b/gi,'').trim();
+ const minus=/(minus|минус|instrumental|karaoke|караоке)/i.test(n),slug=!/\s/.test(n)&&n.includes('-');if(!slug)n=n.replace(/[\s-]*(\(|\[)?\s*(minus|минус[а-я]*|instrumental|karaoke|караоке)(\s+с\s+оригинала)?\s*(\)|\])?/gi,' ');n=n.replace(/[\s-]+\d{1,3}\s*$/,'').replace(/\s{2,}/g,' ').trim();
+ let artist='',title=n;const m=n.match(/^(.+?)\s+-\s+(.+)$/);if(m){artist=m[1].trim();title=m[2].trim()}
+ else if(slug){let w=n.split('-').filter(Boolean);const mi=w.findIndex(x=>/^(минус|minus)$/i.test(x));if(mi>0)w=w.slice(0,mi);const half=w.length>=4&&(w.slice(0,2).join(' ')===w.slice(2,4).join(' ')||(w[0]===w[3]&&w[1]===w[2]))?4:w.length>=2&&w[0]===w[1]?2:0;
+  const FN=/^(александр|алексей|анна|анастасия|андрей|валерий|виктор|владимир|григорий|дмитрий|екатерина|елена|жанна|игорь|илья|ирина|кристина|леонид|лариса|любовь|мария|михаил|наталья|николай|ольга|сергей|светлана|татьяна|юрий|филипп|ани|полина|максим|егор|иван)$/i;
+  if(half===4){artist=(FN.test(w[1])&&!FN.test(w[0])?[w[1],w[0]]:[w[0],w[1]]).join(' ');title=w.slice(4).join(' ')}else if(half===2){artist=w[0];title=w.slice(2).join(' ')}else title=w.join(' ');
+  const cap=x=>x.replace(/(^|\s)(\S)/g,(a,b,c)=>b+c.toUpperCase());artist=cap(artist);title=title.charAt(0).toUpperCase()+title.slice(1)}
+ if(artist&&artist.toLowerCase()===title.toLowerCase())artist='';return{artist,title:title||fn,minus}}
+document.addEventListener('change',async e=>{if(e.target.id!=='bulkIn')return;const files=[...e.target.files];if(!files.length)return;const msg=$('#bulkMsg');let done=0,skip=0;
+ for(const f of files){const free=S.songs.filter(s=>/^Песня \d+$/.test(s.title)&&!(s.lines&&s.lines.length)).sort((a,b)=>S.songs.filter(x=>x.round===a.round&&!/^Песня \d+$/.test(x.title)).length-S.songs.filter(x=>x.round===b.round&&!/^Песня \d+$/.test(x.title)).length||a.round-b.round)[0];
+  if(!free){skip++;continue}const nm=nameFromFile(f.name);free.title=nm.title.slice(0,60);free.artist=nm.artist.slice(0,60);free.voc=!nm.minus;await putA(free.id,f);done++;msg.textContent=`Загружено ${done} из ${files.length}…`}
+ save();slist();msg.textContent=`Готово: добавлено песен — ${done}.`+(skip?` Не хватило свободных мест: ${skip} (по 6 на раунд).`:'')+' Теперь откройте каждую песню, вставьте текст и отметьте тайминг.';e.target.value=''});
 const J=a=>(Math.random()-.5)*a,PK=a=>a[Math.random()*a.length|0],RN=(a,b)=>a+Math.random()*(b-a);
 const GG=(x,y,s,i,r=0)=>`<g transform="translate(${(+x).toFixed(1)} ${(+y).toFixed(1)}) rotate(${(+r).toFixed(1)}) scale(${(+s).toFixed(3)})">${i}</g>`;
 const SH=w=>`<ellipse rx="${w}" ry="${(w*.16).toFixed(1)}" fill="rgba(0,0,0,.16)"/>`;
