@@ -234,6 +234,25 @@ img.stk{object-fit:contain!important;border-radius:0!important;background:none!i
 .doff .dfig{opacity:.45;filter:grayscale(.6)}
 @keyframes upulse{0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 0 0 rgba(255,211,122,.7)}50%{box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 0 14px rgba(255,211,122,0)}}
 .prules{display:grid;gap:10px;text-align:left}.pr{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;font-size:17px;line-height:1.45;color:#fff}.pr b{color:var(--gold)}.pri{font-size:28px;line-height:1}
+.rtitle{font-size:clamp(34px,4vw,64px)}
+.trules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.2vw,20px);margin-top:8px;align-content:start}
+@media(max-width:1000px){.trules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tr{display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.08);border:2px solid rgba(255,211,122,.28);border-radius:20px;padding:clamp(12px,1.3vw,22px);font-size:clamp(17px,1.25vw,30px);line-height:1.35;color:#fff;animation:trin .5s both;animation-delay:var(--d)}
+.tr b{color:var(--gold)}.trh{display:flex;align-items:center;gap:12px;font-size:1.2em}.tri{font-size:1.8em;line-height:1}
+.stage:fullscreen .tr{font-size:clamp(20px,1.6vw,36px)}
+@keyframes trin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.sofas{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:10px 34px;margin:16px 0 8px;min-height:120px}
+.sofa{position:relative;width:290px;height:262px;zoom:var(--zs,1);animation:trin .5s both}
+.sback{position:absolute;left:18px;right:18px;top:62px;height:122px;border-radius:44px 44px 10px 10px;background:var(--c);filter:brightness(.72);box-shadow:inset 0 -14px 0 rgba(0,0,0,.18)}
+.sback::before{content:'';position:absolute;inset:16px 22px 26px;border-radius:30px;border:3px dashed rgba(255,255,255,.18)}
+.sseat{position:absolute;left:10px;right:10px;top:172px;height:52px;border-radius:14px;background:var(--c);filter:brightness(.88);box-shadow:inset 0 10px 0 rgba(255,255,255,.12),0 8px 0 rgba(0,0,0,.25)}
+.sarm{position:absolute;top:118px;width:42px;height:108px;border-radius:22px 22px 10px 10px;background:var(--c);filter:brightness(.8);z-index:6;box-shadow:inset 0 10px 0 rgba(255,255,255,.12)}.sarm.l{left:0}.sarm.r{right:0}
+.sleg{position:absolute;top:226px;width:14px;height:16px;border-radius:0 0 6px 6px;background:#3a2418}.sleg.l{left:24px}.sleg.r{right:24px}
+.sppl{position:absolute;left:35px;top:55px;display:flex;z-index:5}.sppl .dancer{margin:0 -5px}
+.sit .leg{height:12px}.sit .leg .sh{top:6px}.sit .dname{top:180px;font-size:0;height:0}.sit .dname .dlamp{display:none}
+.sname{position:absolute;left:-30px;right:-30px;top:240px;text-align:center;font-weight:800;font-size:20px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6);z-index:7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.invs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.invchip{background:rgba(255,211,122,.16);border:1px solid rgba(255,211,122,.4);border-radius:99px;padding:6px 14px;font-size:18px}
+.fnote{text-align:center;margin:6px 0 0}.pfloor{margin-top:4px}.sofanote{font-size:22px;align-self:center}
 .phdance{display:flex;justify-content:center;padding:56px 0 14px;transform:scale(1.15);transform-origin:50% 100%}
 .dancer{animation:none!important}.dancer *{animation:none!important}
 .dfig{position:absolute;inset:0;transform-origin:55px 186px;will-change:transform}
@@ -324,7 +343,7 @@ function qrSvg(t){try{return QRM.svg(t)}catch(e){return ''}}
 let NETST='wait',KICKARM=null;
 function hostNet(onMsg,onGone){let code;try{code=localStorage.getItem('meloman-code')}catch(e){}
  if(!code){code=Math.random().toString(36).slice(2,8);try{localStorage.setItem('meloman-code',code)}catch(e){}}
- const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132221';
+ const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132227';
  if(!JOIN)JOIN=link()+(window.Peer||!QS.get('local')?'':'&local=1');
  if(!window.Peer&&!QS.get('local')&&!hostNet.waited){hostNet.w=(hostNet.w||0)+1;if(hostNet.w<40){setTimeout(()=>hostNet(onMsg,onGone),200);return}}
  if(window.Peer&&!QS.get('local')){const conns=new Map();let tries=0;JOIN=link();NETST='wait';
@@ -518,8 +537,12 @@ function scr(){const ph=GS.ph,P=Object.values(GS.players),on=P.filter(p=>p.on);
  if(ph==='menu'){const card=(id,icon,name,desc)=>{const res=GS.paused&&GS.pg===id;return `<button class="mcard${res?' main':''}" data-c="${res?'resume':'gstart'}" data-a="${id}"><span class="micon2">${icon}</span><span class="mt">${esc(name)}</span><span>${esc(desc)}</span><b>${res?'Продолжить ▶':'Играть ▶'}</b></button>`};
   return `<div class="ghead"><button data-c="toLobby">← Главный экран</button><h1>Выберите игру</h1><span class="note">В игре: ${on.length}</span></div>
   <div class="menu">${card('mel','🎤','Меломан','Караоке с подвохом: пропущенные и подменённые слова, телефон вместо микрофона')}${Object.entries(GAMES).map(([id,G])=>card(id,G.icon,G.name,G.desc)).join('')}</div>`}
- if(ph==='rules')return `<h1>Меломан: правила</h1><ol class="rules">${melRules().map(r=>`<li><b>${r[1]}</b> ${r[2]}</li>`).join('')}</ol>`;
- if(ph==='pairs'){const free=P.filter(p=>!p.team);return `<h1>Разбейтесь на пары</h1><p class="lead">На телефоне нажмите на имя напарника — он подтвердит.</p><div class="teams">${GS.teams.map(t=>`<div class="tcard" style="--c:${tcol(t.id)}"><b>${esc(t.name)}</b></div>`).join('')}</div><p class="note">Без пары: ${free.map(p=>esc(p.name)).join(', ')||'никого'}${GS.reqs.length?' · приглашений: '+GS.reqs.length:''}</p>`}
+ if(ph==='rules')return `<h1 class="rtitle">Меломан: правила</h1><div class="trules">${melRules().map((r,i)=>`<div class="tr" style="--d:${i*.12}s"><div class="trh"><span class="tri">${r[0]}</span><b>${r[1]}</b></div><div>${r[2]}</div></div>`).join('')}</div>`;
+ if(ph==='pairs'){const free=P.filter(p=>!p.team),nT=GS.teams.length,zs=nT<=2?1.25:nT<=4?1:nT<=6?.82:.7;
+  const inv=GS.reqs.map(r=>`<span class="invchip">💌 ${esc(pname(r[0]))} → ${esc(pname(r[1]))}</span>`).join('');
+  return `<h1>Разбейтесь на пары</h1><p class="lead">На телефоне нажмите на имя напарника — он подтвердит, и вы сядете на диван вместе.</p>
+  <div class="sofas" style="--zs:${zs}">${GS.teams.map(t=>`<div class="sofa" style="--c:${tcol(t.id)}"><div class="sback"></div><div class="sseat"></div><div class="sppl">${t.members.map((x,k)=>dancer(x,true).replace('class="dancer','class="dancer sit s'+(k?'r':'l'))).join('')}</div><div class="sarm l"></div><div class="sarm r"></div><i class="sleg l"></i><i class="sleg r"></i><div class="sname">${esc(t.name)}</div></div>`).join('')||'<p class="note sofanote">Диваны пока пустые — выбирайте напарника!</p>'}</div>
+  ${inv?`<div class="invs">${inv}</div>`:''}${free.length?`<p class="note fnote">Ищут пару: ${free.length}</p><div class="floor pfloor">${free.map(p=>dancer(p.pid,true)).join('')}</div>`:''}`}
  if(ph==='rebus'){const c=contenders(),hint=RB.hs&&RB.sc?`Подсказка: в названии ${RB.sc.t.split(/\s+/).length} ${words(RB.sc.t.split(/\s+/).length)}, песня на «${esc(RB.sc.t[0])}», исполнитель на «${esc(RB.sc.a[0])}»`:'Назовите песню и исполнителя';
   const head=`<div class="shead"><span>Раунд ${GS.r} · выбор песен</span><span>Борются: ${c.map(id=>`<b style="color:${tcol(id)}">${esc(tname(id))}</b>`).join(', ')||'—'}</span></div>`;
   const pic=RB.svg?`<div class="rbpic">${RB.svg}</div>`:'',ans=RB.sc?`<div class="ans">«${esc(RB.sc.t)}» — ${esc(RB.sc.a)}</div>`:'';
@@ -587,7 +610,7 @@ function micStart(){const R=window.SpeechRecognition||window.webkitSpeechRecogni
  r.onend=()=>{if(REC_ON)try{r.start()}catch(x){}};r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){REC_ON=false;PMSG='Нет доступа к микрофону — разрешите его в настройках браузера.';NET.send({t:'mic',on:false});renderPhone()}};
  try{r.start();REC=r;NET.send({t:'mic',on:true})}catch(x){}renderPhone()}
 function micStop(){REC_ON=false;try{REC&&REC.stop()}catch(e){}REC=null;NET.send({t:'mic',on:false})}
-const melRules=()=>{const P=(IS_PHONE&&V&&V.pts)||S.pts;return[['👫','Пары.','Разбейтесь на пары прямо на телефонах — пара становится командой.'],['🧩','Картинка-загадка.','На экране зашифрованы песня и исполнитель. Кто первым нажал «ЗНАЮ!» и угадал — первым выбирает песню. Ошибся — кнопка молчит 5 секунд.'],['🎤','Кто поёт.','Команда выбирает исполнителя: петь будут все по очереди.'],['📝','Раунды 1 и 3','— в тексте пропущены слова, спойте их сами. <b>Раунд 2</b> — часть слов подменена, пойте оригинал!'],['📱','Телефон певца — микрофон.','Игра слушает пение, а в конце показывает верный текст: <span class="okc">зелёным</span> — спето верно, <span class="noc">красным</span> — ошибка.'],['⭐','Очки:',`${P[0]} за слово в раунде 1, ${P[1]} — в раунде 2, ${P[2]} — в раунде 3.`]]};
+const melRules=()=>{const P=(IS_PHONE&&V&&V.pts)||S.pts;return[['👫','Пары','Разбейтесь на пары на телефонах — пара становится командой.'],['🧩','Картинка-загадка','В картинке спрятаны песня и исполнитель. Кто первым нажал «ЗНАЮ!» и угадал — выбирает песню. Ошибся — 5 секунд пауза.'],['🎤','Кто поёт','Команда выбирает певца. Петь будут все по очереди.'],['📝','Раунды','<b>1 и 3</b> — слова пропущены, спойте их. <b>2</b> — слова подменены, пойте оригинал!'],['📱','Телефон — микрофон','Игра слушает пение и показывает текст: <span class="okc">зелёное</span> — верно, <span class="noc">красное</span> — ошибка.'],['⭐','Очки',`За слово: ${P[0]} в 1-м раунде, ${P[1]} во 2-м, ${P[2]} в 3-м.`]]};
 function renderPhone(){const B=$('#phBody');if(!B)return;const me=V&&V.players.find(p=>p.pid===PID),myT=me&&me.team&&V.teams.find(t=>t.id===me.team),adm=V&&V.admin===PID;
  const tn=id=>{const t=V.teams.find(x=>x.id===id);return t?t.name:'—'},pn=id=>{const p=V.players.find(x=>x.pid===id);return p?p.name:'Игрок'};
  $('#phHead').innerHTML=`${NAME?(SELFIE?`<img class="av${isStk(SELFIE)?' stk':''}" src="${SELFIE}" alt="">`:avSvg(AVSEL)):''}<b>${esc(NAME||'Гость')}</b>${V&&V.ps&&V.ps[PID]?` · ⭐${V.ps[PID]}`:''}${myT&&V.ph!=='g'?` · ${esc(myT.name)} · <span class="sc">${myT.score}</span>`:''}${adm?' · <span class="admb">★ админ</span>':''}<span class="conn${PCON?' on':''}">${PCON?'на связи':'подключаемся…'}</span>`;
@@ -603,7 +626,7 @@ function renderPhone(){const B=$('#phBody');if(!B)return;const me=V&&V.players.f
  let h='';const ph=V.ph,rb=V.rb;
  const myD=`<div class="phdance sm">${dancerOf({pid:PID,ph:SELFIE,av:AVSEL,name:NAME,sx:SEX})}</div>`;
  if(ph==='lobby')h=`${myD}<h2>Вы в игре!</h2><p>Ждём, пока все подключатся.</p><div class="chips">${V.players.map(p=>`<span class="chip${p.on?'':' off'}">${esc(p.name)}</span>`).join('')}</div><button id="phRename">Изменить селфи или имя</button>`;
- else if(ph==='rules')h=`<h2>Меломан: правила</h2><div class="prules">${melRules().map(r=>`<div class="pr"><span class="pri">${r[0]}</span><div><b>${r[1]}</b> ${r[2]}</div></div>`).join('')}</div>`;
+ else if(ph==='rules')h=myD+'<h2>Смотрите на телевизор</h2><p>Там сейчас правила игры.</p>';
  else if(ph==='pairs'){if(myT)h=`<h2>Ваша команда</h2><div class="tbig">${esc(myT.name)}</div><button id="phLeave">Разбить пару</button>`;
   else{const inc=V.reqs.filter(r=>r[1]===PID),out=V.reqs.find(r=>r[0]===PID),free=V.players.filter(p=>!p.team&&p.pid!==PID);
    h=inc.map(r=>`<div class="req"><b>${esc(pn(r[0]))}</b> зовёт вас в команду<div class="row"><button class="ok" data-acc="${esc(r[0])}">Принять</button><button class="no" data-dec="${esc(r[0])}">Отказать</button></div></div>`).join('')+
@@ -1293,15 +1316,16 @@ const MOVES={
   return{y:3*dip(b),x:i>5?6*sn(TAU*b):0,r:0,hr:0,aL:m(0),eL:m(1),aR:m(2),eR:m(3),lL:5,kL:-4*dip(b),lR:5,kR:-4*dip(b)}},
  squat:b=>{const s=Math.floor(b)%2?1:-1,d=dip(b);return{y:16-6*(1-d),x:0,r:0,hr:5*s,aL:90,eL:-10,aR:90,eR:-10,lL:s>0?55*(1-d)+15:22,kL:s>0?0:-40,lR:s<0?55*(1-d)+15:22,kR:s<0?0:-40}},
  snake:b=>({y:3*dip(b),x:4*sn(Math.PI*b),r:0,hr:6*sn(Math.PI*b),aL:95+25*sn(TAU*b),eL:40*sn(TAU*b-1.2),aR:95+25*sn(TAU*b+Math.PI),eR:40*sn(TAU*b+Math.PI-1.2),lL:5,kL:-4*dip(b),lR:5,kR:-4*dip(b)}),
+ seat:(b,s)=>{const q=sn(Math.PI*b);return{y:2*dip(b),x:0,r:4*s+2*q,hr:8*s+4*q,aL:s>0?25+10*dip(b):70+20*dip(b),eL:s>0?-60:-100,aR:s>0?70+20*dip(b):25+10*dip(b),eR:s>0?-100:-60,lL:6,kL:14*sn(TAU*b),lR:6,kR:-14*sn(TAU*b)}},
  clap:b=>{const c=Math.pow(.5+.5*cs(TAU*b),3);return{y:5*dip(b),x:0,r:0,hr:6*sn(Math.PI*b),aL:140+10*c,eL:30+75*c,aR:140+10*c,eR:30+75*c,lL:6,kL:-8*dip(b),lR:6,kR:-8*dip(b)}}};
-const MVN=Object.keys(MOVES).filter(k=>k!=='sway');
+const MVN=Object.keys(MOVES).filter(k=>k!=='sway'&&k!=='seat');
 function dzPick(pid,cur){const used={};for(const s of DZ.st.values())used[s.mv]=(used[s.mv]||0)+1;const c=MVN.filter(k=>k!==cur).sort((p,q)=>(used[p]||0)-(used[q]||0)+(Math.random()-.5)*1.2);return c[0]}
 function dzParts(el){let p=DZ.parts.get(el);if(!p){const q=s=>el.querySelector(s);p={fig:q('.dfig'),h:q('.dhead'),aL:q('.arm.l'),aR:q('.arm.r'),eL:q('.arm.l .fa'),eR:q('.arm.r .fa'),lL:q('.leg.l'),lR:q('.leg.r'),kL:q('.leg.l .sh'),kR:q('.leg.r .sh')};if(!p.fig)return null;DZ.parts.set(el,p)}return p}
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 function dzFrame(){requestAnimationFrame(dzFrame);if(window.__dzOff)return;const els=document.getElementsByClassName('dancer');if(!els.length)return;
  const now=performance.now(),dt=Math.min(.1,(now-(DZ.last||now))/1000);DZ.last=now;const ck=dzClock(),b=ck.b,E0=window.__dzE??(RM.matches?.15:ck.E);DZ.E=(DZ.E??E0)+(E0-(DZ.E??E0))*Math.min(1,dt*(E0>(DZ.E??0)?4:1.5));const E=DZ.E;DZ.calm=DZ.calm?E<.3:E<.18;const lite=DZ.calm&&ck.lite&&!window.__dzE,calm=DZ.calm&&!lite,k=lite?.22:.35+.65*Math.min(1,E);
  for(const el of els){const pid=el.dataset.pid||'x',pt=dzParts(el);if(!pt)continue;const mv=dzMove(pid,b);
-  const fm=el.dataset.mv,bb=(window.__dzb??b)+(fm?0:(hsh(pid)%3)*.02),tg=MOVES[fm||(calm||el.classList.contains('doff')?'sway':mv)](bb),cur=DZ.pose.get(el)||{...P0},f=Math.min(1,dt*(calm?2.2:lite?5:16));
+  const fm=el.dataset.mv,bb=(window.__dzb??b)+(fm?0:(hsh(pid)%3)*.02),sit=el.classList.contains('sit'),tg=sit?MOVES.seat(bb,el.classList.contains('sl')?1:-1):MOVES[fm||(calm||el.classList.contains('doff')?'sway':mv)](bb),cur=DZ.pose.get(el)||{...P0},f=Math.min(1,dt*(calm?2.2:lite?5:16));
   for(const key in P0){const t=P0[key]+((tg[key]??P0[key])-P0[key])*k;let c=cur[key];if(key==='aR'||key==='aL'){let d=t-c;d=((d+540)%360)-180;c+=d*f}else c+=(t-c)*f;cur[key]=c}
   DZ.pose.set(el,cur);
   pt.fig.style.transform=`translate(${cur.x.toFixed(1)}px,${cur.y.toFixed(1)}px) rotate(${cur.r.toFixed(1)}deg)`;
