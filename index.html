@@ -318,7 +318,7 @@ function qrSvg(t){try{return QRM.svg(t)}catch(e){return ''}}
 let NETST='wait',KICKARM=null;
 function hostNet(onMsg,onGone){let code;try{code=localStorage.getItem('meloman-code')}catch(e){}
  if(!code){code=Math.random().toString(36).slice(2,8);try{localStorage.setItem('meloman-code',code)}catch(e){}}
- const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132140';
+ const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132145';
  if(!JOIN)JOIN=link()+(window.Peer||!QS.get('local')?'':'&local=1');
  if(!window.Peer&&!QS.get('local')&&!hostNet.waited){hostNet.w=(hostNet.w||0)+1;if(hostNet.w<40){setTimeout(()=>hostNet(onMsg,onGone),200);return}}
  if(window.Peer&&!QS.get('local')){const conns=new Map();let tries=0;JOIN=link();NETST='wait';
@@ -1248,20 +1248,20 @@ function dzAnalyze(src){if(DZ.an[src])return DZ.an[src];const r=DZ.an[src]={ok:f
 function dzFromEl(el,mul){if(!el||el.paused||el.ended)return null;const r=dzAnalyze(el.currentSrc||el.src),t=el.currentTime;
  const d=el.duration,end=isFinite(d)&&!el.loop?Math.max(0,Math.min(1,(d-t)/4)):1;if(!r.ok)return{b:performance.now()/1000/.5,per:.5,E:.7*mul*end};const e=r.env[Math.floor(t*10)]??.6;return{b:(t-r.off)/r.per,per:r.per,E:(.55+.45*Math.min(1,e))*mul*end}}
 function dzClock(){const now=performance.now()/1000;
- if(IS_PHONE){const r=DZ.rem;if(r&&now-r.t0<6)return{b:r.b0+(now-r.t0)/r.per,per:r.per,E:r.E};return{b:now/.5,per:.5,E:.6}}
+ if(IS_PHONE){const r=DZ.rem;if(r&&now-r.t0<6)return{b:r.b0+(now-r.t0)/r.per,per:r.per,E:r.E,lite:r.lite};return{b:now/.5,per:.5,E:.6}}
  /* the greeting song and karaoke: full dance, fading out with the music */
  if(typeof WELA!=='undefined'&&WELA&&!WELA.paused&&!WELA.ended){const k=dzFromEl(WELA,WELA.volume);if(k)return k}
  if(typeof au!=='undefined'&&!au.paused&&au.src){const k=dzFromEl(au,1);if(k)return k}
  /* background music: calm swaying on the beat */
- if(BG.mode==='file'&&BG.el&&!BG.el.paused){const k=dzFromEl(BG.el,1);if(k)return{b:k.b,per:k.per,E:.08}}
- if(BG.mode==='synth'&&BG.gain&&AC)return{b:(AC.currentTime-(BG.t0||0))/.44,per:.44,E:.08};
+ if(BG.mode==='file'&&BG.el&&!BG.el.paused){const k=dzFromEl(BG.el,1);if(k)return{b:k.b,per:k.per,E:.08,lite:1}}
+ if(BG.mode==='synth'&&BG.gain&&AC)return{b:(AC.currentTime-(BG.t0||0))/.44,per:.44,E:.08,lite:1};
  return{b:now/.75,per:.75,E:.06}}
 function dzMove(pid,b){let s=DZ.st.get(pid);const off=(hsh(pid)%8)*2;
  if(IS_PHONE&&DZ.rem&&DZ.rem.mv)return DZ.rem.mv;
  if(!s){s={mv:MVN[hsh(pid)%MVN.length],until:Math.floor((b+off)/16)*16+16-off};DZ.st.set(pid,s)}
  if(b>=s.until||b<s.until-40){s.mv=dzPick(pid,s.mv);s.until=Math.floor((b+off)/16)*16+16-off}return s.mv}
-function dzRemote(m){if(typeof m.b!=='number'||!(m.per>.2&&m.per<2))return;DZ.rem={b0:m.b,t0:performance.now()/1000,per:m.per,E:+m.E||0,mv:MOVES[m.mv]?m.mv:null}}
-setInterval(()=>{if(IS_PHONE||typeof GS==='undefined'||!GS.players)return;const ck=dzClock();for(const p of Object.values(GS.players)){if(!p.on||!p.cid)continue;try{NET.send(p.cid,{t:'dz',b:ck.b,per:ck.per,E:ck.E,mv:dzMove(p.pid,ck.b)})}catch(e){}}},1000);
+function dzRemote(m){if(typeof m.b!=='number'||!(m.per>.2&&m.per<2))return;DZ.rem={b0:m.b,t0:performance.now()/1000,per:m.per,E:+m.E||0,mv:MOVES[m.mv]?m.mv:null,lite:!!m.lite}}
+setInterval(()=>{if(IS_PHONE||typeof GS==='undefined'||!GS.players)return;const ck=dzClock();for(const p of Object.values(GS.players)){if(!p.on||!p.cid)continue;try{NET.send(p.cid,{t:'dz',b:ck.b,per:ck.per,E:ck.E,lite:ck.lite?1:0,mv:dzMove(p.pid,ck.b)})}catch(e){}}},1000);
 /* poses: left-side angles, mirrored for the right. a = upper arm raised outward (0 down, 90 sideways, 180 up), e = forearm bend, l = thigh outward, k = shin, y/x/r = body, hr = head tilt */
 const P0={y:0,x:0,r:0,hr:0,aL:8,eL:-10,aR:8,eR:-10,lL:2,kL:0,lR:2,kR:0};
 const TAU=Math.PI*2,sn=Math.sin,cs=Math.cos,fr=v=>v-Math.floor(v),dip=b=>Math.pow(.5+.5*cs(TAU*b),2);
@@ -1285,9 +1285,9 @@ function dzPick(pid,cur){const used={};for(const s of DZ.st.values())used[s.mv]=
 function dzParts(el){let p=DZ.parts.get(el);if(!p){const q=s=>el.querySelector(s);p={fig:q('.dfig'),h:q('.dhead'),aL:q('.arm.l'),aR:q('.arm.r'),eL:q('.arm.l .fa'),eR:q('.arm.r .fa'),lL:q('.leg.l'),lR:q('.leg.r'),kL:q('.leg.l .sh'),kR:q('.leg.r .sh')};if(!p.fig)return null;DZ.parts.set(el,p)}return p}
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 function dzFrame(){requestAnimationFrame(dzFrame);if(window.__dzOff)return;const els=document.getElementsByClassName('dancer');if(!els.length)return;
- const now=performance.now(),dt=Math.min(.1,(now-(DZ.last||now))/1000);DZ.last=now;const ck=dzClock(),b=ck.b,E0=window.__dzE??(RM.matches?.15:ck.E);DZ.E=(DZ.E??E0)+(E0-(DZ.E??E0))*Math.min(1,dt*(E0>(DZ.E??0)?4:1.5));const E=DZ.E,k=.35+.65*Math.min(1,E);DZ.calm=DZ.calm?E<.3:E<.18;const calm=DZ.calm;
+ const now=performance.now(),dt=Math.min(.1,(now-(DZ.last||now))/1000);DZ.last=now;const ck=dzClock(),b=ck.b,E0=window.__dzE??(RM.matches?.15:ck.E);DZ.E=(DZ.E??E0)+(E0-(DZ.E??E0))*Math.min(1,dt*(E0>(DZ.E??0)?4:1.5));const E=DZ.E;DZ.calm=DZ.calm?E<.3:E<.18;const lite=DZ.calm&&ck.lite&&!window.__dzE,calm=DZ.calm&&!lite,k=lite?.22:.35+.65*Math.min(1,E);
  for(const el of els){const pid=el.dataset.pid||'x',pt=dzParts(el);if(!pt)continue;const mv=dzMove(pid,b);
-  const fm=el.dataset.mv,bb=(window.__dzb??b)+(fm?0:(hsh(pid)%3)*.02),tg=MOVES[fm||(calm?'sway':mv)](bb),cur=DZ.pose.get(el)||{...P0},f=Math.min(1,dt*(calm?2.2:16));
+  const fm=el.dataset.mv,bb=(window.__dzb??b)+(fm?0:(hsh(pid)%3)*.02),tg=MOVES[fm||(calm?'sway':mv)](bb),cur=DZ.pose.get(el)||{...P0},f=Math.min(1,dt*(calm?2.2:lite?5:16));
   for(const key in P0){const t=P0[key]+((tg[key]??P0[key])-P0[key])*k;let c=cur[key];if(key==='aR'||key==='aL'){let d=t-c;d=((d+540)%360)-180;c+=d*f}else c+=(t-c)*f;cur[key]=c}
   DZ.pose.set(el,cur);
   pt.fig.style.transform=`translate(${cur.x.toFixed(1)}px,${cur.y.toFixed(1)}px) rotate(${cur.r.toFixed(1)}deg)`;
