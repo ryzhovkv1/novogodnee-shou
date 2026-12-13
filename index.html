@@ -343,7 +343,7 @@ function qrSvg(t){try{return QRM.svg(t)}catch(e){return ''}}
 let NETST='wait',KICKARM=null;
 function hostNet(onMsg,onGone){let code;try{code=localStorage.getItem('meloman-code')}catch(e){}
  if(!code){code=Math.random().toString(36).slice(2,8);try{localStorage.setItem('meloman-code',code)}catch(e){}}
- const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132227';
+ const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132231';
  if(!JOIN)JOIN=link()+(window.Peer||!QS.get('local')?'':'&local=1');
  if(!window.Peer&&!QS.get('local')&&!hostNet.waited){hostNet.w=(hostNet.w||0)+1;if(hostNet.w<40){setTimeout(()=>hostNet(onMsg,onGone),200);return}}
  if(window.Peer&&!QS.get('local')){const conns=new Map();let tries=0;JOIN=link();NETST='wait';
@@ -610,7 +610,7 @@ function micStart(){const R=window.SpeechRecognition||window.webkitSpeechRecogni
  r.onend=()=>{if(REC_ON)try{r.start()}catch(x){}};r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){REC_ON=false;PMSG='Нет доступа к микрофону — разрешите его в настройках браузера.';NET.send({t:'mic',on:false});renderPhone()}};
  try{r.start();REC=r;NET.send({t:'mic',on:true})}catch(x){}renderPhone()}
 function micStop(){REC_ON=false;try{REC&&REC.stop()}catch(e){}REC=null;NET.send({t:'mic',on:false})}
-const melRules=()=>{const P=(IS_PHONE&&V&&V.pts)||S.pts;return[['👫','Пары','Разбейтесь на пары на телефонах — пара становится командой.'],['🧩','Картинка-загадка','В картинке спрятаны песня и исполнитель. Кто первым нажал «ЗНАЮ!» и угадал — выбирает песню. Ошибся — 5 секунд пауза.'],['🎤','Кто поёт','Команда выбирает певца. Петь будут все по очереди.'],['📝','Раунды','<b>1 и 3</b> — слова пропущены, спойте их. <b>2</b> — слова подменены, пойте оригинал!'],['📱','Телефон — микрофон','Игра слушает пение и показывает текст: <span class="okc">зелёное</span> — верно, <span class="noc">красное</span> — ошибка.'],['⭐','Очки',`За слово: ${P[0]} в 1-м раунде, ${P[1]} во 2-м, ${P[2]} в 3-м.`]]};
+const melRules=()=>{const P=(IS_PHONE&&V&&V.pts)||S.pts;return[['🧩','Картинка-загадка','В картинке спрятаны песня и исполнитель. Кто первым нажал «ЗНАЮ!» и угадал — выбирает песню. Ошибся — 5 секунд пауза.'],['🎤','Кто поёт','Команда выбирает певца. Петь будут все по очереди.'],['📝','Раунды','<b>1 и 3</b> — слова пропущены, спойте их. <b>2</b> — слова подменены, пойте оригинал!'],['📱','Телефон — микрофон','Игра слушает пение и показывает текст: <span class="okc">зелёное</span> — верно, <span class="noc">красное</span> — ошибка.'],['⭐','Очки',`За слово: ${P[0]} в 1-м раунде, ${P[1]} во 2-м, ${P[2]} в 3-м.`],['👫','А теперь — пары!','Разбейтесь на пары на телефонах — пара становится командой.']]};
 function renderPhone(){const B=$('#phBody');if(!B)return;const me=V&&V.players.find(p=>p.pid===PID),myT=me&&me.team&&V.teams.find(t=>t.id===me.team),adm=V&&V.admin===PID;
  const tn=id=>{const t=V.teams.find(x=>x.id===id);return t?t.name:'—'},pn=id=>{const p=V.players.find(x=>x.pid===id);return p?p.name:'Игрок'};
  $('#phHead').innerHTML=`${NAME?(SELFIE?`<img class="av${isStk(SELFIE)?' stk':''}" src="${SELFIE}" alt="">`:avSvg(AVSEL)):''}<b>${esc(NAME||'Гость')}</b>${V&&V.ps&&V.ps[PID]?` · ⭐${V.ps[PID]}`:''}${myT&&V.ph!=='g'?` · ${esc(myT.name)} · <span class="sc">${myT.score}</span>`:''}${adm?' · <span class="admb">★ админ</span>':''}<span class="conn${PCON?' on':''}">${PCON?'на связи':'подключаемся…'}</span>`;
