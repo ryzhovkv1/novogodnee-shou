@@ -253,6 +253,7 @@ img.stk{object-fit:contain!important;border-radius:0!important;background:none!i
 .sname{position:absolute;left:-30px;right:-30px;top:240px;text-align:center;font-weight:800;font-size:20px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6);z-index:7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .invs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.invchip{background:rgba(255,211,122,.16);border:1px solid rgba(255,211,122,.4);border-radius:99px;padding:6px 14px;font-size:18px}
 .fnote{text-align:center;margin:6px 0 0}.pfloor{margin-top:4px}.sofanote{font-size:22px;align-self:center}
+.vocbox{margin-top:14px;padding:12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
 .phdance{display:flex;justify-content:center;padding:56px 0 14px;transform:scale(1.15);transform-origin:50% 100%}
 .dancer{animation:none!important}.dancer *{animation:none!important}
 .dfig{position:absolute;inset:0;transform-origin:55px 186px;will-change:transform}
@@ -343,7 +344,7 @@ function qrSvg(t){try{return QRM.svg(t)}catch(e){return ''}}
 let NETST='wait',KICKARM=null;
 function hostNet(onMsg,onGone){let code;try{code=localStorage.getItem('meloman-code')}catch(e){}
  if(!code){code=Math.random().toString(36).slice(2,8);try{localStorage.setItem('meloman-code',code)}catch(e){}}
- const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132318';
+ const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132352';
  if(!JOIN)JOIN=link()+(window.Peer||!QS.get('local')?'':'&local=1');
  if(!window.Peer&&!QS.get('local')&&!hostNet.waited){hostNet.w=(hostNet.w||0)+1;if(hostNet.w<40){setTimeout(()=>hostNet(onMsg,onGone),200);return}}
  if(window.Peer&&!QS.get('local')){const conns=new Map();let tries=0;JOIN=link();NETST='wait';
@@ -488,10 +489,10 @@ const ST={id:null,a:false,play:false,v0:0,vt:0,st:0,sig:'',over:false,test:false
 const now=()=>ST.a?au.currentTime:(ST.play?ST.vt+(performance.now()-ST.v0)/1000:ST.vt);
 async function stageLoad(id){stagePause();ST.id=id;ST.a=false;au.removeAttribute('src');const u=await urlA(id);if(ST.id!==id)return;if(u){au.src=u;ST.a=true}stageReset()}
 function stagePause(){if(ST.a)au.pause();else ST.vt=now();ST.play=false}
-function stageStop(){stagePause();clearInterval(ST.fade);try{au.volume=1}catch(e){}}
+function stageStop(){stagePause();clearInterval(ST.fade);try{au.volume=1}catch(e){}vocUnfade(au);}
 function stageReset(){stageStop();const s=songById(ST.id);ST.over=false;ST.st=(s&&s.from)||0;if(ST.a){try{au.currentTime=ST.st}catch(e){}}else ST.vt=ST.st;ST.sig=''}
-function stagePlay(){ac();if(ST.over)stageReset();if(ST.a)au.play().catch(()=>{});else ST.v0=performance.now();ST.play=true}
-function stageFinish(){if(ST.over)return;ST.over=true;ST.play=false;ST.sig='';
+function stagePlay(){ac();if(ST.over)stageReset();{const s=songById(ST.id);vocSet(au,ST.a&&s&&s.voc?(s.vocS??.9):0)}if(ST.a)au.play().catch(()=>{});else ST.v0=performance.now();ST.play=true}
+function stageFinish(){if(ST.over)return;ST.over=true;ST.play=false;ST.sig='';vocFade(au,2);
  if(ST.a&&!au.paused){let k=0;clearInterval(ST.fade);ST.fade=setInterval(()=>{k++;try{au.volume=Math.max(0,1-k/20)}catch(e){}if(k>=20){clearInterval(ST.fade);au.pause();try{au.volume=1}catch(e){}}},100)}
  if(S.clap!==false)playClap();if(ST.test){ST.test=false;render();return}if(GS.ph==='sing')finishSong()}
 function testSong(id){location.hash='show';ST.test=true;stageLoad(id).then(()=>{if(ST.test)stagePlay();render()});render()}
@@ -827,7 +828,8 @@ function editor(){const op=document.getElementById('ePl');if(op)op.pause();const
   <audio id="ePl" controls preload="metadata" style="width:100%"></audio>
   <div class="tl"><b>Начало</b><div class="row"><input id="eFrom" type="text" autocomplete="off" style="flex:1;min-width:90px" placeholder="0:00" value="${typeof s.from==='number'?tFmt(s.from):''}"><button id="eFromNow">Сейчас</button></div></div>
   <div class="tl"><b>Конец</b><div class="row"><input id="eTo" type="text" autocomplete="off" style="flex:1;min-width:90px" placeholder="например 2:15" value="${typeof s.to==='number'?tFmt(s.to):''}"><button id="eToNow">Сейчас</button></div></div>
-  <div class="row" style="margin-top:8px"><button id="eToTest">Проверить концовку</button><span class="note" id="eFrag"></span></div></div>
+  <div class="row" style="margin-top:8px"><button id="eToTest">Проверить концовку</button><span class="note" id="eFrag"></span></div>
+  <div class="vocbox"><label class="chk"><input type="checkbox" id="eVoc"${s.voc?' checked':''}> 🎤 Приглушать голос исполнителя на сцене</label><p class="note">Включайте, если загружена песня целиком, а не минус. Голос вырезается из середины стерео — у большинства песен он становится намного тише, но может остаться эхо и бэк-вокал.</p><label for="eVocS">Сила: <b id="eVocN">${Math.round((s.vocS??.9)*100)}%</b></label><input type="range" id="eVocS" min="0.5" max="1" step="0.05" value="${s.vocS??.9}"><div class="row"><button id="eVocTry">▶ Послушать с этого места</button><span class="note" id="eVocMsg"></span></div></div></div>
  <div class="card blk"><h3 id="bH"></h3>
   <p class="note" id="bNote"></p>
   <div id="bRows"></div><div id="swEd" style="margin-top:8px"></div>
@@ -836,7 +838,7 @@ function editor(){const op=document.getElementById('ePl');if(op)op.pause();const
  $('#eT').onchange=e=>{s.title=e.target.value.trim()||'Без названия';up()};
  $('#eA').onchange=e=>{s.artist=e.target.value.trim();up()};
  $('#eR').onchange=e=>{s.round=+e.target.value;up();editor()};
- $('#eF').onchange=async e=>{const f=e.target.files[0];if(!f)return;await putA(s.id,f);$('#eFn').textContent='Загружен: '+f.name;slist()};
+ $('#eF').onchange=async e=>{const f=e.target.files[0];if(!f)return;await putA(s.id,f);$('#eFn').textContent='Загружен: '+f.name;slist();urlA(s.id).then(u=>{const p=document.getElementById('ePl');if(u&&p)p.src=u})};
  $('#eSave').onclick=()=>{const arr=[],old=s.lines;let brk=false,lrc=0;for(const raw of $('#eL').value.split('\n')){let x=raw.trim(),tt=null;if(/^\[[a-z]+:/i.test(x))continue;const m=x.match(/^\[(\d+):(\d+(?:[.,]\d+)?)\](?:\[[\d:.,]+\])*\s*(.*)$/);if(m){tt=+m[1]*60+parseFloat(m[2].replace(',','.'));x=m[3].trim();lrc++}if(!x){brk=true;continue}arr.push({text:x,brk:brk&&arr.length>0,t:tt});brk=false}
   s.lines=arr.map((o,i)=>({t:o.t!=null?+o.t.toFixed(2):(old[i]?old[i].t:null),text:o.text,brk:o.brk}));s.blanks=s.blanks.filter(([l,w])=>s.lines[l]&&toks(s.lines[l].text)[w]);s.swaps=(s.swaps||[]).filter(([l,w])=>s.lines[l]&&toks(s.lines[l].text)[w]);up();editor();$('#eMsg').textContent='Сохранено: строк '+arr.length+(lrc?' · тайминг взят из .lrc':'')};
  $('#eLrc').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#eL').value=await f.text();$('#eSave').click()};
@@ -850,6 +852,9 @@ function editor(){const op=document.getElementById('ePl');if(op)op.pause();const
  const setT=(k,v)=>{const t=typeof v==='number'?v:tParse(v);s[k]=t==null?null:Math.max(0,+t.toFixed(1));$(k==='from'?'#eFrom':'#eTo').value=s[k]==null?'':tFmt(s[k]);up();frag()};
  $('#eFrom').onchange=e=>setT('from',e.target.value);$('#eTo').onchange=e=>setT('to',e.target.value);
  $('#eFromNow').onclick=()=>setT('from',pl.currentTime);$('#eToNow').onclick=()=>setT('to',pl.currentTime);
+ const vocNow=()=>{if(!pl.src)return;const on=$('#eVoc').checked;vocSet(pl,on?(s.vocS??.9):0)};
+ $('#eVoc').onchange=e=>{s.voc=e.target.checked;up();vocNow()};$('#eVocS').oninput=e=>{s.vocS=+e.target.value;$('#eVocN').textContent=Math.round(s.vocS*100)+'%';vocNow()};$('#eVocS').onchange=()=>up();
+ $('#eVocTry').onclick=()=>{if(!pl.src){$('#eVocMsg').textContent='Сначала загрузите песню';return}ac();vocSet(pl,s.voc?(s.vocS??.9):0);if(!s.voc){$('#eVocMsg').textContent='Включите галочку выше, чтобы услышать без голоса';}pl.play().catch(()=>{});setTimeout(()=>{const mo=vocMono(pl);if(mo&&s.voc)$('#eVocMsg').textContent='⚠️ Похоже, запись почти моно — голос так не убрать, лучше найти минус';else if(s.voc)$('#eVocMsg').textContent='Слушайте: голос должен стать заметно тише'},2500)};
  $('#eToTest').onclick=()=>{if(!pl.src)return;ac();const end=typeof s.to==='number'?s.to:null;if(end==null){$('#eFrag').textContent='Сначала задайте конец';return}
   pl.currentTime=Math.max(0,end-6);pl.play().catch(()=>{});const hnd=()=>{if(pl.currentTime>=end){pl.pause();pl.removeEventListener('timeupdate',hnd);playClap()}};pl.addEventListener('timeupdate',hnd)};
  $('#sRows').onchange=e=>{const i=e.target.dataset.t;if(i==null)return;const v=e.target.value;s.lines[+i].t=v===''?null:Math.max(0,+v);up()};
@@ -1383,6 +1388,30 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-arc]
  if(a==='pick')arcPick();else if(a==='allow')arcAllow();else if(a==='zip')arcZip();
  else if(a==='clr'){if(b.dataset.sure){await arcTx('p','readwrite',s=>s.clear());ARC.n=0;arcUi()}else{b.dataset.sure=1;b.textContent='Точно удалить? Нажмите ещё раз';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Очистить'}},4000)}}});
 if(!IS_PHONE){arcCount();arcRestoreDir()}
+/* ===== vocal reduction: removes the centre-panned lead vocal from a full song (stereo trick, no AI) ===== */
+const VOC=new WeakMap();
+function vocChain(el){let v=VOC.get(el);if(v)return v;const c=ac();if(!c)return null;
+ try{const src=c.createMediaElementSource(el),sp=c.createChannelSplitter(2),dry=c.createGain(),wet=c.createGain(),out=c.createGain();
+  src.connect(dry);dry.connect(out);
+  /* side = L - R: everything that is not in the centre (guitars, keys, reverb, wide synths) */
+  src.connect(sp);const gl=c.createGain(),gr=c.createGain();gr.gain.value=-1;sp.connect(gl,0);sp.connect(gr,1);const side=c.createGain();side.gain.value=1.1;gl.connect(side);gr.connect(side);
+  const shp=c.createBiquadFilter();shp.type='highpass';shp.frequency.value=120;side.connect(shp);shp.connect(wet);
+  /* keep the centred low end (kick, bass) and the very top (hi-hats) */
+  const mid=c.createGain();mid.gain.value=.5;const ml=c.createGain(),mr=c.createGain();sp.connect(ml,0);sp.connect(mr,1);ml.connect(mid);mr.connect(mid);
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=140;lp.Q.value=.6;mid.connect(lp);const lpg=c.createGain();lpg.gain.value=1;lp.connect(lpg);lpg.connect(wet);
+  const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=8000;mid.connect(hp);const hpg=c.createGain();hpg.gain.value=.55;hp.connect(hpg);hpg.connect(wet);
+  wet.connect(out);out.connect(c.destination);dry.gain.value=1;wet.gain.value=0;
+  /* level meters to warn about mono recordings */
+  const a1=c.createAnalyser(),a2=c.createAnalyser();a1.fftSize=a2.fftSize=1024;side.connect(a1);mid.connect(a2);
+  v={dry,wet,out,a1,a2,s:0};VOC.set(el,v);return v}catch(e){return null}}
+/* s: 0 = original, 1 = vocals removed as much as possible */
+function vocSet(el,s){if(!s&&!VOC.get(el))return;if(!VOC.get(el)){const c0=ac();if(!c0||c0.state!=='running')return}const v=vocChain(el);if(!v)return;const c=ac(),t=c.currentTime;v.s=s;
+ v.dry.gain.setTargetAtTime(1-s,t,.05);v.wet.gain.setTargetAtTime(s*1.35,t,.05)}
+/* is there enough stereo for the trick to work? measured while playing */
+function vocMono(el){const v=VOC.get(el);if(!v)return null;const b1=new Float32Array(1024),b2=new Float32Array(1024);v.a1.getFloatTimeDomainData(b1);v.a2.getFloatTimeDomainData(b2);
+ let e1=0,e2=0;for(let i=0;i<1024;i++){e1+=b1[i]*b1[i];e2+=b2[i]*b2[i]}if(e2<1e-6)return null;return e1/e2<.02}
+function vocFade(el,dur){const v=VOC.get(el);if(!v)return;const c=ac(),t=c.currentTime;v.out.gain.cancelScheduledValues(t);v.out.gain.setValueAtTime(v.out.gain.value,t);v.out.gain.linearRampToValueAtTime(0,t+dur)}
+function vocUnfade(el){const v=VOC.get(el);if(!v)return;const c=ac();v.out.gain.cancelScheduledValues(c.currentTime);v.out.gain.setValueAtTime(1,c.currentTime)}
 
 if(IS_PHONE)phoneInit();else hostInit();
 }
