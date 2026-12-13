@@ -221,6 +221,13 @@ body.phone #phone{display:block}
 img.av{object-fit:cover}
 .cropbox{position:relative;width:min(300px,82vw);aspect-ratio:1;margin:10px auto;border-radius:18px;overflow:hidden;background:#000;touch-action:none}.cropbox canvas{width:100%;height:100%;display:block;touch-action:none}.cropbox svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 img.stk{object-fit:contain!important;border-radius:0!important;background:none!important}.dhead:has(img.stk){border:0;border-radius:0;background:none;overflow:visible;width:66px;height:66px;left:22px;top:-6px}.sfprev:has(img.stk){border:0;border-radius:0;background:none}
+.steps{display:flex;align-items:center;justify-content:center;gap:6px;margin:2px 0 6px}.steps i{width:28px;height:6px;border-radius:3px;background:rgba(255,255,255,.18)}.steps i.on{background:var(--gold)}.steps span{font-size:13px;color:var(--mut);margin-left:6px}
+.sfbig{width:min(230px,62vw);aspect-ratio:1;margin:14px auto;border-radius:50%;border:3px dashed rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:80px;overflow:hidden}.sfbig img{width:100%;height:100%;object-fit:cover}.sfbig:has(img.stk){border:0;border-radius:0}
+.sexrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.sexb{min-height:64px;font-size:18px}.sexb.on{outline:3px solid var(--gold);background:rgba(255,211,122,.18)}
+.phdance.sm{padding:44px 0 0;transform:none}
+.fem .torso{left:27px;width:56px;height:74px;border-radius:14px 14px 4px 4px;clip-path:polygon(24% 0,76% 0,100% 100%,0 100%)}
+.fem .leg{width:11px;background:#f2c9a0}.fem .leg.l{left:41px}.fem .leg.r{left:58px}.fem .leg::after{background:#c2185b;width:18px;left:-3px}
+.mal .torso::after{content:'';position:absolute;left:18px;top:4px;width:8px;height:34px;background:#1d1d2b;clip-path:polygon(20% 0,80% 0,100% 80%,50% 100%,0 80%)}
 .phdance{display:flex;justify-content:center;padding:56px 0 14px;transform:scale(1.15);transform-origin:50% 100%}
 @media(prefers-reduced-motion:reduce){.dancer,.dancer *,.conf i{animation:none!important}}
 @media(prefers-reduced-motion:reduce){#snow{display:none}}
@@ -301,7 +308,7 @@ function qrSvg(t){try{return QRM.svg(t)}catch(e){return ''}}
 let NETST='wait',KICKARM=null;
 function hostNet(onMsg,onGone){let code;try{code=localStorage.getItem('meloman-code')}catch(e){}
  if(!code){code=Math.random().toString(36).slice(2,8);try{localStorage.setItem('meloman-code',code)}catch(e){}}
- const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132122';
+ const link=()=>location.origin+location.pathname+'?join='+code+'&v=12132125';
  if(!JOIN)JOIN=link()+(window.Peer||!QS.get('local')?'':'&local=1');
  if(!window.Peer&&!QS.get('local')&&!hostNet.waited){hostNet.w=(hostNet.w||0)+1;if(hostNet.w<40){setTimeout(()=>hostNet(onMsg,onGone),200);return}}
  if(window.Peer&&!QS.get('local')){const conns=new Map();let tries=0;JOIN=link();NETST='wait';
@@ -339,7 +346,7 @@ function onMsg(cid,m){if(!m||typeof m!=='object')return;
   const sec=String(m.sec||'').slice(0,40);
   if(GS.players[id]){if(GS.players[id].sec&&GS.players[id].sec!==sec){NET.send(cid,{t:'deny',why:'taken'});return}}
   else if(S.pass&&String(m.pass||'').trim().toLowerCase()!==String(S.pass).trim().toLowerCase()){NET.send(cid,{t:'deny',why:'pass'});return}CID[cid]=id;
-  const isNew=!GS.players[id];const p=GS.players[id]||(GS.players[id]={pid:id,name,team:null});p.name=name;if(typeof m.ph==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.ph)&&m.ph.length<240000)p.ph=m.ph;else if(m.ph===null)delete p.ph;if(isNew)setTimeout(()=>welcome(id),50);if(!p.sec&&sec)p.sec=sec;p.av=Math.max(0,Math.min(AV.length-1,(+m.av)|0));p.on=true;p.cid=cid;SENT[id]=new Set();changed();return}
+  const isNew=!GS.players[id];const p=GS.players[id]||(GS.players[id]={pid:id,name,team:null});p.name=name;if(typeof m.ph==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.ph)&&m.ph.length<240000)p.ph=m.ph;else if(m.ph===null)delete p.ph;if(isNew)setTimeout(()=>welcome(id),50);if(!p.sec&&sec)p.sec=sec;p.av=Math.max(0,Math.min(AV.length-1,(+m.av)|0));p.sx=m.sx==='f'?'f':m.sx==='m'?'m':'';p.on=true;p.cid=cid;SENT[id]=new Set();changed();return}
  const pid=CID[cid],me=pid&&GS.players[pid];if(!me)return;
  switch(m.t){
   case 'cmd':if(pid===GS.admin)doCmd(String(m.c),m.a);return;
@@ -548,10 +555,11 @@ let PASS='',DENIED=false,WAITING=false,DENY='',WL=null;
 async function wake(){try{if('wakeLock' in navigator&&!WL&&document.visibilityState==='visible'){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&V)wake()});try{PASS=localStorage.getItem('meloman-pass')||''}catch(e){}
 let AVSEL=-1;try{AVSEL=+(localStorage.getItem('meloman-av')??-1)}catch(e){}if(!(AVSEL>=0))AVSEL=Math.random()*17|0;
-let STEP='form';let JOINED=false;try{JOINED=localStorage.getItem('meloman-joined')===CODE_IN}catch(e){}
+let SEX='';try{SEX=localStorage.getItem('meloman-sex')||''}catch(e){}
+let STEP='';let JOINED=false;try{JOINED=localStorage.getItem('meloman-joined')===CODE_IN}catch(e){}
 const setJoined=v=>{JOINED=v;try{v?localStorage.setItem('meloman-joined',CODE_IN):localStorage.removeItem('meloman-joined')}catch(e){}};
 if(QS.get('local')&&QS.get('pid')&&QS.get('name'))JOINED=true;
-const hello=()=>{if(NAME&&JOINED)NET.send({t:'hello',pid:PID,name:NAME,av:AVSEL,pass:PASS,sec:SEC,ph:SELFIE||null})};
+const hello=()=>{if(NAME&&JOINED)NET.send({t:'hello',pid:PID,name:NAME,sx:SEX,av:AVSEL,pass:PASS,sec:SEC,ph:SELFIE||null})};
 function micStart(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){PMSG='Этот браузер не распознаёт речь. Откройте ссылку в Chrome (Android) или Safari (iPhone).';renderPhone();return}
  REC_ON=true;const r=new R();r.lang='ru-RU';r.continuous=true;r.interimResults=true;
  r.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';t=t.trim();if(t){NET.send({t:'sr',txt:t});LAST=t;const h=$('#phHeard');if(h)h.textContent=t}};
@@ -564,17 +572,21 @@ function renderPhone(){const B=$('#phBody');if(!B)return;const me=V&&V.players.f
  if(WAITING&&!me){B.innerHTML=`<h2>Стучимся в лобби…</h2><div class="bigicon">🚪</div><p>Ведущий скоро вас впустит. Не закрывайте страницу.</p>`;return}
  if(DENIED&&(DENY==='kicked'||DENY==='ban')){B.innerHTML=`<h2>${esc(PMSG)}</h2><p class="note">Если это ошибка — можно войти снова.</p><button class="gold big" id="phRejoin">Войти снова</button>`;return}
  if(CROP){cropScreen(B);return}
- if((!me||!JOINED)&&STEP==='confirm'&&NAME){const c=DCOL[hsh(PID)%DCOL.length];B.innerHTML=`<h2>Так вы будете танцевать на большом экране</h2><div class="phdance"><div class="dancer ds${hsh(PID)%4}" style="--c:${c}"><div class="dhead">${SELFIE?`<img${isStk(SELFIE)?' class="stk"':''} src="${SELFIE}" alt="">`:avSvg(AVSEL)}</div><div class="arm l"></div><div class="arm r"></div><div class="torso"></div><div class="leg l"></div><div class="leg r"></div><div class="dname">${esc(NAME)}</div></div></div>${DENIED&&DENY==='pass'?`<label for="phPass">Пароль</label><input id="phPass" maxlength="20" autocomplete="off" value="${esc(PASS)}" placeholder="Пароль от ведущего">`:''}<button class="ok big" id="phConfirm">✅ Подтвердить участие</button><button id="phBack">← Изменить имя или фото</button>${PMSG?`<p class="note">${esc(PMSG)}</p>`:''}`;return}
- if(!NAME||!me||!JOINED){B.innerHTML=`<h2>Добро пожаловать!</h2><label for="phName">Ваше имя</label><input id="phName" maxlength="20" autocomplete="nickname" value="${esc(NAME)}" placeholder="Например, Маша">${DENIED&&DENY==='pass'?`<label for="phPass">Пароль</label><input id="phPass" maxlength="20" autocomplete="off" value="${esc(PASS)}" placeholder="Пароль от ведущего">`:''}<div class="selfie"><div class="sfprev">${SELFIE?`<img${isStk(SELFIE)?' class="stk"':''} src="${SELFIE}" alt="Ваше селфи">`:'<span>🤳</span>'}</div><div><b>Сделайте селфи</b><p class="note">Без селфи в игру не попасть — ваше лицо будет танцевать на большом экране!</p><label class="gold filebtn">📸 ${SELFIE?'Переснять':'Сделать селфи'}<input type="file" id="selfieIn" accept="image/*" capture="user" hidden></label></div></div><button class="gold big" id="phGo"${SFBUSY||!SELFIE?' disabled':''}>${SFBUSY?'Обрабатываем селфи…':SELFIE?'Дальше ▶':'Сначала сделайте селфи'}</button>${PMSG?`<p class="note">${esc(PMSG)}</p>`:''}`;return}
+ if(!me||!JOINED){if(!STEP)STEP=SELFIE?(NAME&&SEX?'confirm':'info'):'selfie';if(STEP==='confirm'&&!(NAME&&SEX))STEP='info';if(STEP!=='selfie'&&!SELFIE)STEP='selfie';
+  const dots=n=>`<div class="steps">${[1,2,3].map(k=>`<i class="${k<=n?'on':''}"></i>`).join('')}<span>Шаг ${n} из 3</span></div>`,msg=PMSG?`<p class="note">${esc(PMSG)}</p>`:'',passF=DENIED&&DENY==='pass'?`<label for="phPass">Пароль</label><input id="phPass" maxlength="20" autocomplete="off" value="${esc(PASS)}" placeholder="Пароль от ведущего">`:'';
+  if(STEP==='selfie'){B.innerHTML=`${dots(1)}<h2>Сделайте селфи</h2><p class="note">Ваше лицо будет танцевать на большом экране</p><div class="sfbig">${SELFIE?`<img${isStk(SELFIE)?' class="stk"':''} src="${SELFIE}" alt="Ваше селфи">`:'<span>🤳</span>'}</div><label class="${SELFIE?'':'gold big '}filebtn">📸 ${SFBUSY?'Обрабатываем…':SELFIE?'Переснять':'Сделать селфи'}<input type="file" id="selfieIn" accept="image/*" capture="user" hidden></label>${SELFIE?'<button class="gold big" id="stNext1">Дальше ▶</button>':''}${msg}`;return}
+  if(STEP==='info'){B.innerHTML=`${dots(2)}<h2>Как вас зовут?</h2><label for="phName">Имя</label><input id="phName" maxlength="20" autocomplete="nickname" value="${esc(DRAFTN??NAME)}" placeholder="Например, Маша"><label>Пол</label><div class="sexrow"><button class="sexb${SEX==='m'?' on':''}" data-sex="m">👨 Мужчина</button><button class="sexb${SEX==='f'?' on':''}" data-sex="f">👩 Женщина</button></div>${passF}<button class="gold big" id="phGo">Дальше ▶</button><button id="stBack1">← Назад к селфи</button>${msg}`;return}
+  B.innerHTML=`${dots(3)}<h2>Это ваш персонаж!</h2><div class="phdance">${dancerOf({pid:PID,ph:SELFIE,av:AVSEL,name:NAME,sx:SEX})}</div>${passF}<button class="ok big" id="phConfirm">🎉 Войти в игру</button><button id="phBack">← Изменить имя</button>${msg}`;return}
  if(REC_ON&&!(V.song&&V.song.singer===PID&&['ready','sing'].includes(V.ph)))micStop();
  let h='';const ph=V.ph,rb=V.rb;
- if(ph==='lobby')h=`<h2>Вы в игре!</h2><p>Ждём, пока все подключатся.</p><div class="chips">${V.players.map(p=>`<span class="chip${p.on?'':' off'}">${esc(p.name)}</span>`).join('')}</div><button id="phRename">Изменить имя или аватарку</button>`;
- else if(ph==='rules')h='<h2>Смотрите на экран</h2><p>Сейчас — правила игры.</p>';
+ const myD=`<div class="phdance sm">${dancerOf({pid:PID,ph:SELFIE,av:AVSEL,name:NAME,sx:SEX})}</div>`;
+ if(ph==='lobby')h=`${myD}<h2>Вы в игре!</h2><p>Ждём, пока все подключатся.</p><div class="chips">${V.players.map(p=>`<span class="chip${p.on?'':' off'}">${esc(p.name)}</span>`).join('')}</div><button id="phRename">Изменить селфи или имя</button>`;
+ else if(ph==='rules')h=myD+'<h2>Смотрите на экран</h2><p>Сейчас — правила игры.</p>';
  else if(ph==='pairs'){if(myT)h=`<h2>Ваша команда</h2><div class="tbig">${esc(myT.name)}</div><button id="phLeave">Разбить пару</button>`;
   else{const inc=V.reqs.filter(r=>r[1]===PID),out=V.reqs.find(r=>r[0]===PID),free=V.players.filter(p=>!p.team&&p.pid!==PID);
    h=inc.map(r=>`<div class="req"><b>${esc(pn(r[0]))}</b> зовёт вас в команду<div class="row"><button class="ok" data-acc="${esc(r[0])}">Принять</button><button class="no" data-dec="${esc(r[0])}">Отказать</button></div></div>`).join('')+
     (out?`<p>Ждём ответа от <b>${esc(pn(out[1]))}</b>… <button id="phCancel">Отменить</button></p>`:'')+`<h2>Выберите напарника</h2><div class="grid2">${free.map(p=>`<button class="pbtn" data-inv="${esc(p.pid)}">${esc(p.name)}</button>`).join('')||'<p class="note">Свободных игроков пока нет</p>'}</div>`}}
- else if(ph==='menu')h='<h2>Главное меню</h2><p>Ведущий выбирает игру — смотрите на экран.</p>';
+ else if(ph==='menu')h=myD+'<h2>Главное меню</h2><p>Ведущий выбирает игру — смотрите на экран.</p>';
  else if(ph==='g'&&V.g&&GAMES[V.g.id])h=GAMES[V.g.id].phone(V.g,me);
  else if(!myT)h=`<h2>Игра уже идёт</h2><p>Присоединитесь к команде:</p><div class="grid2">${V.teams.map(t=>`<button class="pbtn" data-jt="${esc(t.id)}">${esc(t.name)}</button>`).join('')}</div>`;
  else if(ph==='rebus'){const inC=rb.cont.includes(me.team),lk=LOCKS[me.team]&&LOCKS[me.team]>Date.now();
@@ -602,10 +614,13 @@ function renderPhone(){const B=$('#phBody');if(!B)return;const me=V&&V.players.f
 function phoneInit(){document.body.classList.add('phone');setInterval(()=>{if(PCON&&NAME&&!V&&!DENIED&&!WAITING)hello()},2000);if(QS.get('local'))window.__t={send:d=>NET.send(d)};
  phoneNet(m=>{if(m&&m.t==='wait'){WAITING=true;renderPhone();return}if(m&&m.t==='deny'){if(m.why==='pass'){setJoined(false);STEP='confirm'}WAITING=false;DENY=m.why||'pass';DENIED=true;PMSG={pass:PASS?'Неверный пароль — уточните у ведущего':'Для входа нужен пароль — спросите у ведущего',taken:'Этот игрок уже вошёл с другого телефона',kicked:'Ведущий убрал вас из игры',ban:'Вас удалили из игры'}[DENY]||'Вход закрыт';if(DENY==='kicked'){V=null}renderPhone();return}if(m&&m.t==='st'&&m.v){DENIED=false;WAITING=false;wake()}if(m&&m.t==='img'&&typeof m.id==='string'&&typeof m.d==='string'&&m.d.startsWith('data:image/')){IMGC[m.id]=m.d;renderPhone();return}if(m&&m.t==='st'&&m.v){V=m.v;GT_END=V.g&&V.g.tl?Date.now()+V.g.tl:0;const tnow=Date.now();LOCKS={};if(V.rb)for(const [k,ms] of Object.entries(V.rb.lock||{}))LOCKS[k]=tnow+ms;renderPhone()}},on=>{PCON=on;if(on)hello();renderPhone()});
  document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(b.id==='phConfirm'){const pp=$('#phPass');if(pp){PASS=pp.value.trim();try{localStorage.setItem('meloman-pass',PASS)}catch(x){}}DENIED=false;setJoined(true);STEP='form';PMSG='';hello();renderPhone();return}
-  if(b.id==='phBack'){STEP='form';renderPhone();return}
-  if(b.id==='phGo'){if(SFBUSY){PMSG='Секунду, обрабатываем селфи…';renderPhone();return}if(!SELFIE){PMSG='Сначала сделайте селфи';renderPhone();return}const n=$('#phName').value.trim().slice(0,20);if(!n){PMSG='Введите имя';renderPhone();return}STEP='confirm';const pp=$('#phPass');if(pp){PASS=pp.value.trim();try{localStorage.setItem('meloman-pass',PASS)}catch(x){}}NAME=n;PMSG='';try{localStorage.setItem('meloman-name',n)}catch(x){}renderPhone();return}
-  if(b.id==='phRename'){NAME='';setJoined(false);renderPhone();return}
+  if(b.id==='phConfirm'){const pp=$('#phPass');if(pp){PASS=pp.value.trim();try{localStorage.setItem('meloman-pass',PASS)}catch(x){}}DENIED=false;setJoined(true);STEP='';PMSG='';hello();renderPhone();return}
+  if(b.id==='phBack'){STEP='info';PMSG='';renderPhone();return}
+  if(b.id==='stNext1'){STEP='info';PMSG='';renderPhone();return}
+  if(b.id==='stBack1'){const n=$('#phName');if(n)DRAFTN=n.value;STEP='selfie';PMSG='';renderPhone();return}
+  if(d.sex){SEX=d.sex;try{localStorage.setItem('meloman-sex',SEX)}catch(x){}const n=$('#phName');if(n)DRAFTN=n.value;PMSG='';renderPhone();return}
+  if(b.id==='phGo'){if(SFBUSY){PMSG='Секунду, обрабатываем селфи…';renderPhone();return}if(!SELFIE){STEP='selfie';PMSG='Сначала сделайте селфи';renderPhone();return}const n=$('#phName').value.trim().slice(0,20);if(!n){DRAFTN='';PMSG='Введите имя';renderPhone();return}if(!SEX){DRAFTN=n;PMSG='Выберите пол';renderPhone();return}DRAFTN=null;STEP='confirm';const pp=$('#phPass');if(pp){PASS=pp.value.trim();try{localStorage.setItem('meloman-pass',PASS)}catch(x){}}NAME=n;PMSG='';try{localStorage.setItem('meloman-name',n)}catch(x){}renderPhone();return}
+  if(b.id==='phRename'){STEP='selfie';setJoined(false);renderPhone();return}
   if(b.id==='phRejoin'){setJoined(true);DENIED=false;DENY='';PMSG='';V=null;hello();renderPhone();return}
   if(d.avs!=null){AVSEL=+d.avs;try{localStorage.setItem('meloman-av',AVSEL)}catch(x){}const n=$('#phName'),pq=$('#phPass');const keepN=n?n.value:'',keepP=pq?pq.value:'';renderPhone();const n2=$('#phName'),p2=$('#phPass');if(n2)n2.value=keepN;if(p2)p2.value=keepP;return}
   if(b.id==='phBuzz'&&V&&V.rb){NET.send({t:'buzz',rid:V.rb.rid});try{navigator.vibrate&&navigator.vibrate(80)}catch(x){}b.disabled=true;b.textContent='Нажато!';return}
@@ -1134,8 +1149,9 @@ function gSubmit(kind){const v=V&&V.g;if(!v)return;
 const DCOL=['#e0244a','#2f7de1','#2e9e5b','#7a3fb0','#e0761f','#19b5c9','#d9415e','#b5852b'];
 const hsh=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 function headOf(p){return p&&p.ph?`<img${isStk(p.ph)?' class="stk"':''} src="${p.ph}" alt="">`:avSvg(p?p.av||0:0)}
-function dancer(pid){const p=GS.players[pid];if(!p)return'';const h=hsh(pid),c=DCOL[h%DCOL.length];
- return `<div class="dancer ds${h%4}" style="--c:${c};--dl:-${(h%9)/10}s"><div class="dhead">${headOf(p)}</div><div class="arm l"></div><div class="arm r"></div><div class="torso"></div><div class="leg l"></div><div class="leg r"></div><div class="dname">${esc(p.name)}</div></div>`}
+function dancerOf(p){const h=hsh(p.pid),c=DCOL[h%DCOL.length];
+ return `<div class="dancer ds${h%4}${p.sx==='f'?' fem':p.sx==='m'?' mal':''}" style="--c:${c};--dl:-${(h%9)/10}s"><div class="dhead">${headOf(p)}</div><div class="arm l"></div><div class="arm r"></div><div class="torso"></div><div class="leg l"></div><div class="leg r"></div><div class="dname">${esc(p.name||'')}</div></div>`}
+function dancer(pid){const p=GS.players[pid];return p?dancerOf(p):''}
 
 /* welcome queue */
 const WELQ=[];let WELT=0;
@@ -1188,7 +1204,7 @@ function cropPaint(){const cv=$('#cropCv');if(!cv||!CROP)return;const x=cv.getCo
 function cropMake(){const N=256,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');
  x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=6;x.shadowOffsetY=2;x.fillStyle='#fff';x.beginPath();x.ellipse(N/2,N/2,OV.bx*N,OV.by*N,0,0,7);x.fill();x.restore();
  cropDraw(x,N,true);let d=c.toDataURL('image/webp',.86);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/png');return d}
-function cropDone(){const d=cropMake();CROP=null;SELFIE=d;try{localStorage.setItem('meloman-selfie',SELFIE)}catch(e){}renderPhone();const n=$('#phName');if(n&&DRAFTN!=null)n.value=DRAFTN;DRAFTN=null;if(JOINED&&V&&NAME)hello()}
+function cropDone(){const d=cropMake();CROP=null;if(typeof STEP!=='undefined'&&STEP==='selfie')STEP='info';SELFIE=d;try{localStorage.setItem('meloman-selfie',SELFIE)}catch(e){}renderPhone();const n=$('#phName');if(n&&DRAFTN!=null)n.value=DRAFTN;DRAFTN=null;if(JOINED&&V&&NAME)hello()}
 function cropScreen(B){B.innerHTML=`<h2>Подгоните лицо в овал</h2><p class="note">Двигайте фото пальцем, размер — ползунком или двумя пальцами</p><div class="cropbox"><canvas id="cropCv" width="560" height="560"></canvas><svg viewBox="0 0 100 100" aria-hidden="true"><defs><mask id="cmk"><rect width="100" height="100" fill="#fff"/><ellipse cx="50" cy="50" rx="${OV.rx*100}" ry="${OV.ry*100}" fill="#000"/></mask></defs><rect width="100" height="100" fill="rgba(20,6,14,.62)" mask="url(#cmk)"/><ellipse cx="50" cy="50" rx="${(OV.rx+OV.bx)*50}" ry="${(OV.ry+OV.by)*50}" fill="none" stroke="#fff" stroke-width="${(OV.bx-OV.rx)*100}"/></svg></div><label for="cropZ">Размер</label><input type="range" id="cropZ" min="1" max="3.5" step="0.01" value="${CROP.z}"><button class="ok big" id="cropOk">✅ Готово</button><label class="gold filebtn">📸 Переснять<input type="file" id="selfieIn" accept="image/*" capture="user" hidden></label><button id="cropNo">Отмена</button>`;
  cropPaint();const cv=$('#cropCv'),pts=new Map();let base=null;
  const snap=()=>{const a=[...pts.values()];base={x:CROP.x,y:CROP.y,z:CROP.z,a:a.map(p=>({...p})),d:a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0}};
@@ -1199,7 +1215,7 @@ function cropScreen(B){B.innerHTML=`<h2>Подгоните лицо в овал<
  const up=e=>{pts.delete(e.pointerId);snap()};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
  $('#cropZ').addEventListener('input',e=>{CROP.z=+e.target.value;cropPaint()});
  $('#cropOk').onclick=cropDone;$('#cropNo').onclick=()=>{CROP=null;SFBUSY=false;renderPhone();const n=$('#phName');if(n&&DRAFTN!=null)n.value=DRAFTN;DRAFTN=null}}
-function selfieFrom(f){if(DRAFTN==null){const n=$('#phName');if(n)DRAFTN=n.value}SFBUSY=true;renderPhone();const u=URL.createObjectURL(f),im=new Image();
+function selfieFrom(f){if(DRAFTN==null){const n=$('#phName');if(n)DRAFTN=n.value}PMSG='';SFBUSY=true;renderPhone();const u=URL.createObjectURL(f),im=new Image();
  im.onload=()=>{const M=900,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
   SFBUSY=false;CROP={im:c,x:0,y:c.height>c.width?.06:0,z:1.15};renderPhone()};
  im.onerror=()=>{SFBUSY=false;PMSG='Не получилось прочитать фото';renderPhone()};im.src=u}
