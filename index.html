@@ -236,6 +236,8 @@ img.stk{object-fit:contain!important;border-radius:0!important;background:none!i
 .prules{display:grid;gap:10px;text-align:left}.pr{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;font-size:17px;line-height:1.45;color:#fff}.pr b{color:var(--gold)}.pri{font-size:28px;line-height:1}
 .rtitle{font-size:clamp(34px,4vw,64px)}
 .trules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.2vw,20px);margin-top:8px;align-content:start}
+
+.trules.t4{grid-template-columns:repeat(2,minmax(0,1fr))}.trules.t4 .tr{font-size:clamp(19px,1.5vw,34px)}
 @media(max-width:1000px){.trules{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tr{display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.08);border:2px solid rgba(255,211,122,.28);border-radius:20px;padding:clamp(12px,1.3vw,22px);font-size:clamp(17px,1.25vw,30px);line-height:1.35;color:#fff;animation:trin .5s both;animation-delay:var(--d)}
 .tr b{color:var(--gold)}.trh{display:flex;align-items:center;gap:12px;font-size:1.2em}.tri{font-size:1.8em;line-height:1}
@@ -345,7 +347,7 @@ function qrSvg(t){try{return QRM.svg(t)}catch(e){return ''}}
 let NETST='wait',KICKARM=null;
 function hostNet(onMsg,onGone){let code;try{code=localStorage.getItem('meloman-code')}catch(e){}
  if(!code){code=Math.random().toString(36).slice(2,8);try{localStorage.setItem('meloman-code',code)}catch(e){}}
- const link=()=>location.origin+location.pathname+'?join='+code+'&v=12142338';
+ const link=()=>location.origin+location.pathname+'?join='+code+'&v=12142344';
  if(!JOIN)JOIN=link()+(window.Peer||!QS.get('local')?'':'&local=1');
  if(!window.Peer&&!QS.get('local')&&!hostNet.waited){hostNet.w=(hostNet.w||0)+1;if(hostNet.w<40){setTimeout(()=>hostNet(onMsg,onGone),200);return}}
  if(window.Peer&&!QS.get('local')){const conns=new Map();let tries=0;JOIN=link();NETST='wait';
@@ -412,6 +414,7 @@ function actions(){const A=[],ph=GS.ph;
  if(ph==='menu'){if(GS.paused)A.push(['resume','Продолжить: '+gameName(GS.pg),'gold']);A.push(['gstart','🎤 Меломан','','mel']);for(const [id,G] of Object.entries(GAMES))A.push(['gstart',G.icon+' '+G.name,'',id]);}
  if(ph==='g'&&GS.g&&GAMES[GS.g.id])A.push(...GAMES[GS.g.id].acts(GS.g));
  if(ph==='rules')A.push(['pairs','Собираемся в пары','gold']);
+ if(ph==='grules')A.push(['grGo','Начинаем ▶','gold']);
  if(ph==='pairs')A.push(['teamsDone','Команды готовы','gold']);
  if(ph==='rebus'){if(RB.ph==='idle')A.push(['rbShow','Показать картинку','gold']);
   if(RB.ph==='q'){A.push(['rbRedraw','Перерисовать','']);A.push(['rbGive','Никто не знает',''])}
@@ -432,9 +435,10 @@ function doCmd(c,a){switch(c){
  case 'home':if(GS.ph==='lobby')break;doCmd('menu');GS.ph='lobby';break;
  case 'kick':{const p=GS.players[a];if(p){if(p.cid)NET.send(p.cid,{t:'deny',why:'kicked'});GS.teams.forEach(t=>t.members=t.members.filter(x=>x!==a));GS.teams=GS.teams.filter(t=>t.members.length);if(GS.admin===a)GS.admin=null;delete GS.players[a]}break}
  case 'unban':if(GS.ban)delete GS.ban[a];break;
- case 'menu':if(!['lobby','menu'].includes(GS.ph)){stageStop();pauseRb();if(GS.ph==='g'){GS.pg=GS.g.id;GS.paused='g';GS.g.tRem=tLeft();GS.g.tEnd=0}else{GS.pg='mel';GS.paused=GS.ph==='final'?null:(GS.ph==='sing'?'ready':GS.ph)}GS.ph='menu';if(GS.paused==='ready')stageReset()}break;
+ case 'menu':if(GS.ph==='grules'){GS.ph='menu';break}if(!['lobby','menu'].includes(GS.ph)){stageStop();pauseRb();if(GS.ph==='g'){GS.pg=GS.g.id;GS.paused='g';GS.g.tRem=tLeft();GS.g.tEnd=0}else{GS.pg='mel';GS.paused=GS.ph==='final'?null:(GS.ph==='sing'?'ready':GS.ph)}GS.ph='menu';if(GS.paused==='ready')stageReset()}break;
  case 'resume':if(GS.ph==='menu'&&GS.paused){GS.ph=GS.paused;GS.paused=null;if(GS.ph==='g'&&GS.g&&GS.g.tRem){GS.g.tEnd=Date.now()+GS.g.tRem;GS.g.tRem=0}if(RB.ph==='q')RB.t0=performance.now()}break;
- case 'gstart':if(GS.ph==='menu'){if(a==='mel'){newGame();GS.ph='rules'}else if(GAMES[a]){GS.paused=null;GS.pg=null;GS.g={id:a};GAMES[a].start(GS.g);GS.ph='g'}}break;
+ case 'gstart':if(GS.ph==='menu'){if(a==='mel'){newGame();GS.ph='rules'}else if(GAMES[a]){GS.paused=null;GS.pg=null;GS.gr=a;GS.ph='grules'}}break;
+ case 'grGo':if(GS.ph==='grules'&&GAMES[GS.gr]){const a2=GS.gr;GS.g={id:a2};GAMES[a2].start(GS.g);GS.ph='g'}break;
  case 'startMel':if(GS.ph==='menu'){newGame();GS.ph='rules'}break;
  case 'xx':break;
  case 'pairs':if(GS.ph==='rules'){GS.ph='pairs';GS.reqs=[]}break;
@@ -544,6 +548,7 @@ function scr(){const ph=GS.ph,P=Object.values(GS.players),on=P.filter(p=>p.on);
  if(ph==='menu'){const card=(id,icon,name,desc)=>{const res=GS.paused&&GS.pg===id;return `<button class="mcard${res?' main':''}" data-c="${res?'resume':'gstart'}" data-a="${id}"><span class="micon2">${icon}</span><span class="mt">${esc(name)}</span><span>${esc(desc)}</span><b>${res?'Продолжить ▶':'Играть ▶'}</b></button>`};
   return `<div class="ghead"><button data-c="toLobby">← Главный экран</button><h1>Выберите игру</h1><span class="note">В игре: ${on.length}</span></div>
   <div class="menu">${card('mel','🎤','Меломан','Караоке с подвохом: пропущенные и подменённые слова, телефон вместо микрофона')}${Object.entries(GAMES).map(([id,G])=>card(id,G.icon,G.name,G.desc)).join('')}</div>`}
+ if(ph==='grules'&&GAMES[GS.gr]){const G=GAMES[GS.gr];return `<h1 class="rtitle">${G.icon} ${esc(G.name)}: правила</h1><div class="trules t4">${G.rules.map((r,i)=>`<div class="tr" style="--d:${i*.12}s"><div class="trh"><span class="tri">${r[0]}</span><b>${r[1]}</b></div><div>${r[2]}</div></div>`).join('')}</div>`}
  if(ph==='rules')return `<h1 class="rtitle">Меломан: правила</h1><div class="trules">${melRules().map((r,i)=>`<div class="tr" style="--d:${i*.12}s"><div class="trh"><span class="tri">${r[0]}</span><b>${r[1]}</b></div><div>${r[2]}</div></div>`).join('')}</div>`;
  if(ph==='pairs'){const free=P.filter(p=>!p.team),nT=GS.teams.length,zs=nT<=2?1.25:nT<=4?1:nT<=6?.82:.7;
   const inv=GS.reqs.map(r=>`<span class="invchip">💌 ${esc(pname(r[0]))} → ${esc(pname(r[1]))}</span>`).join('');
@@ -633,7 +638,7 @@ function renderPhone(){const B=$('#phBody');if(!B)return;const me=V&&V.players.f
  let h='';const ph=V.ph,rb=V.rb;
  const myD=`<div class="phdance sm">${dancerOf({pid:PID,ph:SELFIE,av:AVSEL,name:NAME,sx:SEX})}</div>`;
  if(ph==='lobby')h=`${myD}<h2>Вы в игре!</h2><p>Ждём, пока все подключатся.</p><div class="chips">${V.players.map(p=>`<span class="chip${p.on?'':' off'}">${esc(p.name)}</span>`).join('')}</div><button id="phRename">Изменить селфи или имя</button>`;
- else if(ph==='rules')h=myD+'<h2>Смотрите на телевизор</h2><p>Там сейчас правила игры.</p>';
+ else if(ph==='rules'||ph==='grules')h=myD+'<h2>Смотрите на телевизор</h2><p>Там сейчас правила игры.</p>';
  else if(ph==='pairs'){if(myT)h=`<h2>Ваша команда</h2><div class="tbig">${esc(myT.name)}</div><button id="phLeave">Разбить пару</button>`;
   else{const inc=V.reqs.filter(r=>r[1]===PID),out=V.reqs.find(r=>r[0]===PID),free=V.players.filter(p=>!p.team&&p.pid!==PID);
    h=inc.map(r=>`<div class="req"><b>${esc(pn(r[0]))}</b> зовёт вас в команду<div class="row"><button class="ok" data-acc="${esc(r[0])}">Принять</button><button class="no" data-dec="${esc(r[0])}">Отказать</button></div></div>`).join('')+
@@ -1026,7 +1031,7 @@ const FOTOS=['Сделайте самое новогоднее селфи','На
 /* ===== games ===== */
 const GAMES={
  /* 1. Broken phone with drawings */
- tel:{name:'Сломанный телефон',icon:'✏️',desc:'Рисуем фразу, подписываем рисунок, рисуем подпись — и смотрим, во что всё превратилось',
+ tel:{rules:[['✏️','Рисуем фразу','Каждый получает на телефон смешную фразу и рисует её пальцем.'],['🔍','Угадываем','Следующий видит только рисунок и пишет, что на нём. Потом снова рисуют — и так по кругу.'],['🧠','По памяти','В режиме «только рисунки» чужой рисунок виден 5 секунд — перерисуйте его по памяти.'],['🏆','Голосуем','В конце смотрим, во что превратились фразы. Самая смешная цепочка — по 150 очков авторам.']],name:'Сломанный телефон',icon:'✏️',desc:'Рисуем фразу, подписываем рисунок, рисуем подпись — и смотрим, во что всё превратилось',
   start(g){g.st='set'},
   acts(g){if(g.st==='set')return[['telMix','Рисунок ↔ подпись','gold'],['telDraw','Только рисунки (по памяти)','pri']];if(g.st==='work')return[['telSkip','Завершить шаг','']];if(g.st==='show')return[['telNext','Дальше ▶','gold']];if(g.st==='vote')return[['telRes','Итоги голосования','gold']];if(g.st==='res')return[['telAgain','Сыграть ещё','gold']];return[]},
   cmd(g,c){if(c==='telMix'||c==='telDraw'){const o=shuf(onP().map(p=>p.pid));if(o.length<2)return;const N=o.length,ph=shuf(PHRASES);Object.assign(g,{mode:c==='telDraw'?'draw':'mix',order:o,steps:Math.min(N,8),step:0,chains:o.map((p,i)=>({start:p,items:[{type:'text',by:null,v:ph[i%ph.length]}]})),votes:{}});this.go(g)}
@@ -1061,7 +1066,7 @@ const GAMES={
    return'<h2>Итоги — на экране</h2>'}},
 
  /* 2. Crocodile */
- croc:{name:'Крокодил',icon:'🐊',desc:'Показывай слово без слов — остальные угадывают. 60 секунд на ход',
+ croc:{rules:[['🐊','Показываем','Показывающий берёт телефон — там слово. Говорить нельзя, только жесты!'],['🗣','Угадываем','Остальные выкрикивают ответы. Угадал — ведущий отмечает, кто.'],['⏱','На время','Успейте показать как можно больше слов, пока идёт таймер.'],['⭐','Очки','Угадавший — 100 очков, показывающий — 50 за каждое слово.']],name:'Крокодил',icon:'🐊',desc:'Показывай слово без слов — остальные угадывают. 60 секунд на ход',
   start(g){g.order=shuf(onP().map(p=>p.pid));g.ti=0;g.st='ready';g.pool=shuf(CROC);g.got=[]},
   actor(g){return g.order[g.ti%Math.max(1,g.order.length)]},
   word(g){if(!g.pool.length)g.pool=shuf(CROC);g.word=g.pool.pop()},
@@ -1084,7 +1089,7 @@ const GAMES={
    return`<h2>Ход окончен</h2><p>Угадано: ${v.got}</p>`}},
 
  /* 3. Drawing guess */
- draw:{name:'Рисовалка-угадайка',icon:'🎨',desc:'Один рисует на телефоне — рисунок появляется на экране, остальные пишут догадки',
+ draw:{rules:[['🎨','Рисуем','Художник выбирает слово на телефоне и рисует пальцем — рисунок появляется на телевизоре.'],['⌨️','Угадываем','Остальные пишут догадки на своих телефонах.'],['⚡','Быстрее — больше','Чем быстрее угадали, тем больше очков — до 300.'],['⭐','Художнику','50 очков за каждого, кто угадал.']],name:'Рисовалка-угадайка',icon:'🎨',desc:'Один рисует на телефоне — рисунок появляется на экране, остальные пишут догадки',
   start(g){g.order=shuf(onP().map(p=>p.pid));g.ti=0;this.choose(g)},
   drawer(g){return g.order[g.ti%Math.max(1,g.order.length)]},
   choose(g){g.st='choose';g.opts=shuf(DRAWW).slice(0,3);g.word='';g.guessed=[];g.feed=[];g.tEnd=0;liveClear()},
@@ -1114,7 +1119,7 @@ const GAMES={
    return v.word?`<h2>Это было: ${esc(v.word)}</h2>`:'<h2>Смотрите на экран</h2>'}},
 
  /* 4. Hum the song */
- hum:{name:'Напой песню',icon:'🎙️',desc:'Напой мелодию в микрофон телефона без слов — остальные угадывают',
+ hum:{rules:[['🎙','Напеваем','На телефоне напевающего — название песни. Только мелодия, без слов: «ла-ла-ла»!'],['📼','Запись','Телефон записывает до 15 секунд и проигрывает на телевизоре.'],['✋','Знаю!','Кто узнал песню — жмёт «Знаю!» на телефоне и называет её.'],['⭐','Очки','Угадал — 200 очков, напевший — 100.']],name:'Напой песню',icon:'🎙️',desc:'Напой мелодию в микрофон телефона без слов — остальные угадывают',
   start(g){g.order=shuf(onP().map(p=>p.pid));g.ti=0;g.pool=shuf(HUMS);this.ready(g)},
   hummer(g){return g.order[g.ti%Math.max(1,g.order.length)]},
   ready(g){if(!g.pool.length)g.pool=shuf(HUMS);g.song=g.pool.pop();g.st='rec';g.rec=null;g.bt=null;g.lock={};g.tEnd=0},
@@ -1137,7 +1142,7 @@ const GAMES={
    if(v.st==='reveal')return`<h2>Это была: ${esc(v.song)}</h2>`;return`<h2>Напевает ${esc(pname_(v.hummer))}</h2><p>Готовьтесь угадывать!</p>`}},
 
  /* 5. Who of us */
- who:{name:'Кто из нас?',icon:'🙋',desc:'Смешные вопросы про гостей — голосуем, кто из компании больше подходит',
+ who:{rules:[['🙋','Вопрос','На экране смешной вопрос: «Кто из нас…?»'],['📱','Голосуем','Каждый выбирает на телефоне того, кто подходит больше всех.'],['📊','Результат','Смотрим, за кого проголосовало большинство.'],['⭐','Очки','Совпали с мнением большинства — +50 очков.']],name:'Кто из нас?',icon:'🙋',desc:'Смешные вопросы про гостей — голосуем, кто из компании больше подходит',
   start(g){g.qs=shuf(WHOQ);g.qi=0;this.q(g)},
   q(g){g.st='q';g.votes={};setT(25)},
   acts(g){return g.st==='q'?[['whoRes','Показать результат','gold']]:[['whoNext','Следующий вопрос ▶','gold']]},
@@ -1151,7 +1156,7 @@ const GAMES={
   phone(v){if(v.st==='q')return`<h2>${esc(v.q)}</h2><div class="grid2">${v.all.map(p=>`<button class="pbtn${v.voted===p.pid?' gold':''}" data-gto="${esc(p.pid)}">${esc(p.name)}</button>`).join('')}</div><div class="tnum" id="phT"></div>`;return'<h2>Результат — на экране!</h2>'}},
 
  /* 6. Two truths and a lie */
- tl:{name:'Правда или ложь',icon:'🤥',desc:'Каждый пишет о себе 2 правды и 1 выдумку — угадываем, где ложь и чьё это',
+ tl:{rules:[['🤥','Пишем факты','Каждый пишет на телефоне 3 факта о себе: 2 правды и 1 выдумку. Никому не показывайте!'],['🔎','Угадываем','Факты показываются по очереди — угадайте, чьи они и какой из них ложь.'],['⭐','Очки','Угадали ложь — +100, угадали автора — +100.'],['😎','Автору','+50 за каждого, кого удалось обмануть.']],name:'Правда или ложь',icon:'🤥',desc:'Каждый пишет о себе 2 правды и 1 выдумку — угадываем, где ложь и чьё это',
   start(g){g.st='write';g.facts={};g.tEnd=0},
   acts(g){if(g.st==='write')return[['tlGo','Начать угадывать ▶','gold']];if(g.st==='q')return[['tlRes','Раскрыть','gold']];if(g.st==='res')return[['tlNext','Дальше ▶','gold']];return[['tlAgain','Сыграть ещё','gold']]},
   q(g){g.st='q';g.author=g.queue[g.qi];g.ord=shuf([0,1,2]);g.votes={};setT(45)},
@@ -1171,7 +1176,7 @@ const GAMES={
    return'<h2>Смотрите на экран</h2>'}},
 
  /* 7. Photo hunt */
- foto:{name:'Фотоохота',icon:'📸',desc:'Задание на телефон — фото летят на экран, голосуем за лучшее',
+ foto:{rules:[['📸','Задание','На телефоны приходит задание — например, найти что-то смешное в комнате.'],['🏃','Снимаем','Бегом фотографировать! Фото летят на телевизор.'],['🗳','Голосуем','Выбираем на телефонах лучшее фото — за своё нельзя.'],['⭐','Очки','100 очков за каждый голос.']],name:'Фотоохота',icon:'📸',desc:'Задание на телефон — фото летят на экран, голосуем за лучшее',
   start(g){g.tasks=shuf(FOTOS);g.ti=0;this.shoot(g)},
   shoot(g){g.st='shoot';g.photos={};g.thumbs={};g.votes={};setT(120)},
   acts(g){if(g.st==='shoot')return[['fotoVote','К голосованию ▶','gold']];if(g.st==='vote')return[['fotoRes','Итоги','gold']];return[['fotoNext','Следующее задание ▶','gold']]},
