@@ -345,7 +345,7 @@ function qrSvg(t){try{return QRM.svg(t)}catch(e){return ''}}
 let NETST='wait',KICKARM=null;
 function hostNet(onMsg,onGone){let code;try{code=localStorage.getItem('meloman-code')}catch(e){}
  if(!code){code=Math.random().toString(36).slice(2,8);try{localStorage.setItem('meloman-code',code)}catch(e){}}
- const link=()=>location.origin+location.pathname+'?join='+code+'&v=12140037';
+ const link=()=>location.origin+location.pathname+'?join='+code+'&v=12142338';
  if(!JOIN)JOIN=link()+(window.Peer||!QS.get('local')?'':'&local=1');
  if(!window.Peer&&!QS.get('local')&&!hostNet.waited){hostNet.w=(hostNet.w||0)+1;if(hostNet.w<40){setTimeout(()=>hostNet(onMsg,onGone),200);return}}
  if(window.Peer&&!QS.get('local')){const conns=new Map();let tries=0;JOIN=link();NETST='wait';
@@ -409,7 +409,7 @@ function onGone(cid){const pid=CID[cid];if(pid&&GS.players[pid]&&GS.players[pid]
 /* host: flow */
 function actions(){const A=[],ph=GS.ph;
  if(ph==='lobby')A.push(['start','🎮 Игры ▶','gold']);
- if(ph==='menu'){if(GS.paused)A.push(['resume','Продолжить: '+gameName(GS.pg),'gold']);A.push(['gstart','🎤 Меломан','','mel']);for(const [id,G] of Object.entries(GAMES))A.push(['gstart',G.icon+' '+G.name,'',id]);A.push(['toLobby','← Главный экран (QR)',''])}
+ if(ph==='menu'){if(GS.paused)A.push(['resume','Продолжить: '+gameName(GS.pg),'gold']);A.push(['gstart','🎤 Меломан','','mel']);for(const [id,G] of Object.entries(GAMES))A.push(['gstart',G.icon+' '+G.name,'',id]);}
  if(ph==='g'&&GS.g&&GAMES[GS.g.id])A.push(...GAMES[GS.g.id].acts(GS.g));
  if(ph==='rules')A.push(['pairs','Собираемся в пары','gold']);
  if(ph==='pairs')A.push(['teamsDone','Команды готовы','gold']);
@@ -423,11 +423,13 @@ function actions(){const A=[],ph=GS.ph;
  if(ph==='sing'){A.push(['play',ST.play?'⏸ Пауза':'▶ Продолжить','pri']);A.push(['restart','⟲ Сначала','']);A.push(['end','⏹ Закончить','no'])}
  if(ph==='review')A.push(['revDone','Засчитать и дальше','gold']);
  if(ph==='final')A.push(['newGame','Сыграть ещё раз','gold']);
- if(!['lobby','menu'].includes(ph))A.push(['menu','⌂ К выбору игр','']);
+ if(!['lobby','menu'].includes(ph))A.push(['menu','🎮 К выбору игр','']);
+ if(ph!=='lobby')A.push(['home','⌂ Главный экран','']);
  return A}
 function doCmd(c,a){switch(c){
  case 'start':if(GS.ph==='lobby')GS.ph='menu';break;
  case 'toLobby':if(GS.ph==='menu')GS.ph='lobby';break;
+ case 'home':if(GS.ph==='lobby')break;doCmd('menu');GS.ph='lobby';break;
  case 'kick':{const p=GS.players[a];if(p){if(p.cid)NET.send(p.cid,{t:'deny',why:'kicked'});GS.teams.forEach(t=>t.members=t.members.filter(x=>x!==a));GS.teams=GS.teams.filter(t=>t.members.length);if(GS.admin===a)GS.admin=null;delete GS.players[a]}break}
  case 'unban':if(GS.ban)delete GS.ban[a];break;
  case 'menu':if(!['lobby','menu'].includes(GS.ph)){stageStop();pauseRb();if(GS.ph==='g'){GS.pg=GS.g.id;GS.paused='g';GS.g.tRem=tLeft();GS.g.tEnd=0}else{GS.pg='mel';GS.paused=GS.ph==='final'?null:(GS.ph==='sing'?'ready':GS.ph)}GS.ph='menu';if(GS.paused==='ready')stageReset()}break;
