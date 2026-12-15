@@ -257,6 +257,15 @@ img.stk{object-fit:contain!important;border-radius:0!important;background:none!i
 .fnote{text-align:center;margin:6px 0 0}.pfloor{margin-top:4px}.sofanote{font-size:22px;align-self:center}
 .vocbox{margin-top:14px;padding:12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
 .bulk{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0 14px}
+/* TV readability: everything on the big screen is larger */
+#scr .lead{font-size:clamp(20px,1.9vw,38px);color:#f3e6ec;line-height:1.35}
+#scr .note{font-size:clamp(16px,1.35vw,28px)}
+#scr .shead{font-size:clamp(16px,1.3vw,26px)}
+#scr .ord{font-size:clamp(22px,2.3vw,46px);line-height:1.55}#scr .ord .av{width:1.3em;height:1.3em;vertical-align:-.3em}
+#scr .chip{font-size:clamp(18px,1.6vw,32px)}#scr .chip .av{width:1.5em;height:1.5em}
+#scr .bar{font-size:clamp(18px,1.9vw,38px);grid-template-columns:minmax(120px,38%) 1fr 2em}#scr .bt{height:1.1em}#scr .bar .av{width:1.3em;height:1.3em}
+#scr .leaders{font-size:clamp(18px,1.6vw,30px)}
+.turnbig{display:flex;align-items:center;justify-content:center;gap:.4em;font:clamp(40px,5vw,100px)/1.1 'Russo One',sans-serif;margin:.35em 0;color:var(--gold);text-align:center}.turnbig .av{width:1.6em;height:1.6em;flex:none}
 .phdance{display:flex;justify-content:center;padding:56px 0 14px;transform:scale(1.15);transform-origin:50% 100%}
 .dancer{animation:none!important}.dancer *{animation:none!important}
 .dfig{position:absolute;inset:0;transform-origin:55px 186px;will-change:transform}
@@ -347,7 +356,7 @@ function qrSvg(t){try{return QRM.svg(t)}catch(e){return ''}}
 let NETST='wait',KICKARM=null;
 function hostNet(onMsg,onGone){let code;try{code=localStorage.getItem('meloman-code')}catch(e){}
  if(!code){code=Math.random().toString(36).slice(2,8);try{localStorage.setItem('meloman-code',code)}catch(e){}}
- const link=()=>location.origin+location.pathname+'?join='+code+'&v=12142344';
+ const link=()=>location.origin+location.pathname+'?join='+code+'&v=12151735';
  if(!JOIN)JOIN=link()+(window.Peer||!QS.get('local')?'':'&local=1');
  if(!window.Peer&&!QS.get('local')&&!hostNet.waited){hostNet.w=(hostNet.w||0)+1;if(hostNet.w<40){setTimeout(()=>hostNet(onMsg,onGone),200);return}}
  if(window.Peer&&!QS.get('local')){const conns=new Map();let tries=0;JOIN=link();NETST='wait';
@@ -573,7 +582,7 @@ function scr(){const ph=GS.ph,P=Object.values(GS.players),on=P.filter(p=>p.on);
  if(ph==='review'){const s=songById(GS.cur),R=GS.review,ok=R.items.filter(x=>x.v===true).length;
   return `<div class="shead"><span>Проверка · ${esc(pname(GS.singer))}</span><span style="color:${tcol(singTeam())}">${esc(tname(singTeam()))}</span></div><div class="now">Верно: ${ok} из ${R.items.length} → +${ok*pts(GS.r)}</div>${R.heard?'':'<p class="note">Микрофон ничего не прислал — оцените вручную: нажмите на слово.</p>'}<div class="review">${reviewHTML(s)}</div>`}
  if(ph==='g'&&GS.g&&GAMES[GS.g.id])return GAMES[GS.g.id].tv(GS.g);
- if(ph==='final'){const T=GS.teams.slice().sort((a,b)=>b.score-a.score);return `<div class="big">Победители: ${esc(T[0]?T[0].name:'—')}! 🏆</div><ol class="ord">${T.map(t=>`<li><b style="color:${tcol(t.id)}">${esc(t.name)}</b> — ${t.score}</li>`).join('')}</ol>`}
+ if(ph==='final'){const T=GS.teams.slice().sort((a,b)=>b.score-a.score);const tie=T.length>1&&T[0].score===T[1].score,W=T.filter(t=>t.score===(T[0]?T[0].score:0));return `<div class="big">${!T.length?'Игра окончена':tie?(T[0].score?'Ничья! Победили: '+W.map(t=>esc(t.name)).join(', ')+' 🏆':'Ничья! Никто не набрал очков 🤷'):'Победители: '+esc(T[0].name)+'! 🏆'}</div><ol class="ord">${T.map(t=>`<li><b style="color:${tcol(t.id)}">${esc(t.name)}</b> — ${t.score}</li>`).join('')}</ol>`}
  return ''}
 function side(){const P=Object.values(GS.players);
  const row=p=>`<div class="prow"><span class="dot${p.on?' on':''}"></span>${pav(p.pid)}<span class="pn">${esc(p.name)}</span><span class="pp">⭐${(GS.ps||{})[p.pid]||0}</span><button class="adm${GS.admin===p.pid?' is':''}" data-adm="${esc(p.pid)}" title="Сделать админом">★</button></div>`;
@@ -1052,7 +1061,7 @@ const GAMES={
   pv(g,pid){const t=this.task(g,pid);return{st:g.st,mode:g.mode,task:t,step:g.step,steps:g.steps,chains:g.st==='vote'?g.chains.map((c,i)=>({i,txt:c.items[0].v,mine:c.start===pid})):null,voted:g.votes&&g.votes[pid]!=null}},
   need(g,pid){const t=this.task(g,pid);return t&&t.prompt.img?[t.prompt.img]:[]},
   item(x,big){return x.type==='text'?`<div class="chtext${big?' big2':''}">«${esc(x.v)}»</div>`:x.v&&IMGS[x.v]?`<img class="chimg${big?' big2':''}" src="${IMGS[x.v]}" alt="Рисунок">`:'<div class="chtext">(пустой рисунок)</div>'},
-  tv(g){if(g.st==='set')return`<h1>Сломанный телефон</h1><ol class="rules"><li>Каждый получает на телефон смешную фразу и рисует её пальцем.</li><li>Следующий видит только рисунок и пишет, что на нём, — потом снова рисуют, и так по кругу. Все цепочки идут одновременно.</li><li>В режиме «только рисунки» вы видите чужой рисунок 5 секунд и перерисовываете по памяти.</li><li>В конце смотрим, во что превратилась каждая фраза, и голосуем за самую смешную цепочку: её авторы получат по 150 очков.</li></ol><p class="note">Нужно минимум 2 игрока. Ведущий выбирает режим.</p>`;
+  tv(g){if(g.st==='set')return`<h1>Сломанный телефон</h1><div class="big">Выберите режим</div><p class="lead" style="text-align:center">«Рисунок ↔ подпись» — рисуем и подписываем по очереди.<br>«Только рисунки» — перерисовываем по памяти.</p><p class="note" style="text-align:center">Нужно минимум 2 игрока.</p>`;
    if(g.st==='work'){const draw=g.mode==='draw'||g.step%2===0;return`<div class="shead"><span>Шаг ${g.step+1} из ${g.steps}</span><span>${draw?'Все рисуют':'Все подписывают рисунки'}</span></div><div class="big">${draw?'✏️ Рисуем!':'💬 Что на рисунке?'}</div>${tBar()}${ckList(g.order,g.sub)}`}
    if(g.st==='show'){const ch=g.chains[g.sc],x=ch.items[g.si];return`<div class="shead"><span>Цепочка ${g.sc+1} из ${g.chains.length}</span><span>${x.by?esc(pname(x.by)):'Начальная фраза'}</span></div><div class="chshow">${this.item(x,true)}</div><div class="chstrip">${ch.items.slice(0,g.si).map(y=>`<div class="chs">${this.item(y)}</div>`).join('')}</div>`}
    if(g.st==='vote')return`<h1>Какая цепочка смешнее?</h1><p class="lead">Голосуйте на телефонах — за свою нельзя.</p>${tBar()}<ol class="ord">${g.chains.map((c,i)=>`<li>«${esc(c.items[0].v)}» → ${this.item(c.items[c.items.length-1])}</li>`).join('')}</ol><p class="note">Проголосовали: ${Object.keys(g.votes).length}</p>`;
@@ -1080,7 +1089,7 @@ const GAMES={
   tick(g){if(g.st==='turn'){g.st='between'}},
   msg(g,pid,m){if(g.st!=='turn'||pid!==this.actor(g))return;if(m.k==='skip'){g.skips++;this.word(g)}if(m.k==='got')this.got(g,String(m.by))},
   pv(g,pid){const ac=this.actor(g);return{st:g.st,actor:ac,me:pid===ac,word:pid===ac&&g.st==='turn'?g.word:null,got:g.got.length,others:pickPlayers(ac).map(p=>({pid:p.pid,name:p.name}))}},
-  tv(g){const ac=this.actor(g);if(g.st==='ready')return`<h1>Крокодил</h1><p class="lead">Показывает: <b>${esc(pname(ac))}</b> — возьмите телефон, там будет слово. Говорить нельзя, только жесты!</p><p class="note">Угадавший получает 100 очков, показывающий — 50 за каждое слово.</p>`;
+  tv(g){const ac=this.actor(g);if(g.st==='ready')return`<h1>Крокодил</h1><p class="lead">Сейчас показывает:</p><div class="turnbig">${pav(ac)}<span>${esc(pname(ac))}</span></div><p class="lead">Возьмите телефон — там будет слово. Говорить нельзя, только жесты!</p><p class="note">Угадавший получает 100 очков, показывающий — 50 за каждое слово.</p>`;
    if(g.st==='turn')return`<div class="shead"><span>Крокодил</span><span>Показывает: <b>${esc(pname(ac))}</b></span></div><div class="big">🐊 Угадано: ${g.got.length}</div>${tBar()}<div class="chips">${g.got.map(x=>`<span class="chip done">${esc(x.w)} — ${esc(pname(x.by))}</span>`).join('')}</div>`;
    return`<h1>Время вышло!</h1><p class="lead">${esc(pname(ac))}: угадано ${g.got.length}</p><div class="chips">${g.got.map(x=>`<span class="chip done">${esc(x.w)}</span>`).join('')}</div><p class="lead">Следующий: <b>${esc(pname(g.order[(g.ti+1)%g.order.length]))}</b></p>`},
   phone(v){if(v.st==='turn'&&v.me)return`<p class="note">Покажите без слов:</p><div class="secret">${esc(v.word)}</div><div class="tnum" id="phT"></div><button data-gk="skip">Пропустить слово</button><p class="note">Кто угадал?</p><div class="grid2">${v.others.map(p=>`<button class="pbtn ok" data-gby="${esc(p.pid)}">${esc(p.name)}</button>`).join('')}</div>`;
@@ -1107,7 +1116,7 @@ const GAMES={
      if(pickPlayers(dr).every(p=>g.guessed.some(x=>x.pid===p.pid))){g.st='reveal';g.tEnd=0}}
     else{g.feed.unshift({n:pname(pid),txt});g.feed=g.feed.slice(0,10)}}},
   pv(g,pid){const dr=this.drawer(g);return{st:g.st,me:pid===dr,drawer:dr,opts:pid===dr&&g.st==='choose'?g.opts:null,word:pid===dr||g.st!=='draw'?g.word:null,len:g.word?g.word.length:0,got:g.guessed.some(x=>x.pid===pid)}},
-  tv(g){const dr=this.drawer(g);if(g.st==='choose')return`<h1>Рисовалка-угадайка</h1><p class="lead">Рисует: <b>${esc(pname(dr))}</b> — выбирает слово на телефоне.</p><p class="note">Остальные пишут догадки на телефонах: чем быстрее, тем больше очков (до 300). Художник получает 50 за каждого угадавшего.</p>`;
+  tv(g){const dr=this.drawer(g);if(g.st==='choose')return`<h1>Рисовалка-угадайка</h1><p class="lead">Сейчас рисует:</p><div class="turnbig">${pav(dr)}<span>${esc(pname(dr))}</span></div><p class="lead">Выбирает слово на телефоне…</p><p class="note">Остальные пишут догадки на телефонах: чем быстрее, тем больше очков (до 300). Художник получает 50 за каждого угадавшего.</p>`;
    if(g.st==='end'){const T=Object.entries(GS.ps||{}).sort((a,b)=>b[1]-a[1]).slice(0,5);return`<h1>Круг окончен!</h1><ol class="ord">${T.map(([p,n])=>`<li>${pav(p)} ${esc(pname(p))} — ${n}</li>`).join('')}</ol>`}
    const word=g.st==='reveal'?`<div class="ans">${esc(g.word)}</div>`:`<div class="hint">${g.word.split('').map(ch=>ch===' '?'&nbsp;':'_').join(' ')}</div>`;
    return`<div class="shead"><span>Рисует: <b>${esc(pname(dr))}</b></span><span>Угадали: ${g.guessed.length}</span></div><div class="drawwrap"><div id="liveSlot"></div><div class="feed">${word}${g.st==='draw'?tBar():''}${g.feed.map(f=>f.ok?`<div class="fok">✓ ${esc(f.n)} угадал!</div>`:`<div class="fno"><b>${esc(f.n)}:</b> ${esc(f.txt)}</div>`).join('')}</div></div>`},
@@ -1132,7 +1141,7 @@ const GAMES={
   msg(g,pid,m){if(m.k==='rec'&&g.st==='rec'&&pid===this.hummer(g)&&m.b){try{const b=new Blob([m.b],{type:typeof m.mime==='string'?m.mime:'audio/webm'});if(b.size>3e6)return;const id='a'+Date.now();AUD[id]=URL.createObjectURL(b);g.rec=id;g.st='guess';this.play(g)}catch(e){}}
    if(m.k==='buzz'&&g.st==='guess'&&pid!==this.hummer(g)&&!(g.lock[pid]>Date.now())){g.bt=pid;g.st='buzz';ding()}},
   pv(g,pid){const h=this.hummer(g);return{st:g.st,me:pid===h,hummer:h,song:pid===h||g.st==='reveal'?g.song:null,bt:g.bt,lock:Math.max(0,(g.lock[pid]||0)-Date.now())}},
-  tv(g){const h=this.hummer(g);if(g.st==='rec')return`<h1>Напой песню</h1><p class="lead">Напевает: <b>${esc(pname(h))}</b> — на его телефоне название песни. Только мелодия, без слов: «ла-ла-ла»!</p><p class="note">Угадал — 200 очков, напевший — 100.</p>`;
+  tv(g){const h=this.hummer(g);if(g.st==='rec')return`<h1>Напой песню</h1><p class="lead">Сейчас напевает:</p><div class="turnbig">${pav(h)}<span>${esc(pname(h))}</span></div><p class="lead">На телефоне — название песни. Только мелодия, без слов: «ла-ла-ла»!</p><p class="note">Угадал — 200 очков, напевший — 100.</p>`;
    if(g.st==='guess')return`<div class="shead"><span>Напевает: <b>${esc(pname(h))}</b></span></div><div class="big">🎙️ Что это за песня?</div><p class="lead">Жмите «Знаю!» на телефоне.</p>`;
    if(g.st==='buzz')return`<div class="big">Отвечает: ${esc(pname(g.bt))}</div>`;
    return`<div class="ans">${esc(g.song)}</div><p class="lead">Следующий напевает: <b>${esc(pname(g.order[(g.ti+1)%g.order.length]))}</b></p>`},
