@@ -1022,6 +1022,7 @@ const pickPlayers=(ex)=>onP().filter(p=>p.pid!==ex);
 function thumb(d,cb){const im=new Image();im.onload=()=>{const k=260/Math.max(im.width,im.height),c=document.createElement('canvas');c.width=Math.max(1,im.width*k|0);c.height=Math.max(1,im.height*k|0);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.6))};im.src=d}
 const bars=(tally,max)=>`<div class="bars">${tally.map(([pid,n])=>`<div class="bar"><span class="bn">${pav(pid)} ${esc(pname(pid))}</span><span class="bt"><i style="width:${max?Math.round(n/max*100):0}%"></i></span><b>${n}</b></div>`).join('')}</div>`;
 const tallyOf=votes=>{const t={};for(const v of Object.values(votes))t[v]=(t[v]||0)+1;return Object.entries(t).sort((a,b)=>b[1]-a[1])};
+function nextTurn(g){const on=onP().map(p=>p.pid);for(const id of on)if(!g.order.includes(id))g.order.push(id);const N=g.order.length;if(!N)return;for(let k=0;k<N;k++){if(on.includes(g.order[(g.ti+k)%N])){g.ti+=k;return}}}
 const LIVE={cv:null,cx:null,cur:null};
 function liveEl(){if(!LIVE.cv){LIVE.cv=document.createElement('canvas');LIVE.cv.width=LIVE.cv.height=800;LIVE.cv.className='livecv';LIVE.cx=LIVE.cv.getContext('2d');liveClear()}return LIVE.cv}
 function liveClear(){liveEl();LIVE.cx.fillStyle='#fff';LIVE.cx.fillRect(0,0,800,800);LIVE.cur=null}
@@ -1084,7 +1085,7 @@ const GAMES={
    if(c==='crocSkip'&&g.st==='turn'){g.skips++;this.word(g)}
    if(c==='crocGot'&&g.st==='turn')this.got(g,String(a));
    if(c==='crocEnd'&&g.st==='turn'){g.st='between';g.tEnd=0}
-   if(c==='crocNext'&&g.st==='between'){g.ti++;g.st='ready';if(!g.order.length)g.order=shuf(onP().map(p=>p.pid))}},
+   if(c==='crocNext'&&g.st==='between'){g.ti++;nextTurn(g);g.st='ready';if(!g.order.length)g.order=shuf(onP().map(p=>p.pid))}},
   got(g,by){const ac=this.actor(g);if(!GS.players[by]||by===ac)return;g.got.push({w:g.word,by});addPts(by,100);addPts(ac,50);this.word(g)},
   tick(g){if(g.st==='turn'){g.st='between'}},
   msg(g,pid,m){if(g.st!=='turn'||pid!==this.actor(g))return;if(m.k==='skip'){g.skips++;this.word(g)}if(m.k==='got')this.got(g,String(m.by))},
@@ -1104,7 +1105,7 @@ const GAMES={
   choose(g){g.st='choose';g.opts=shuf(DRAWW).slice(0,3);g.word='';g.guessed=[];g.feed=[];g.tEnd=0;liveClear()},
   acts(g){if(g.st==='choose')return[['drawRnd','Выбрать слово случайно','']];if(g.st==='draw')return[['drawStop','Стоп, показать ответ','no']];if(g.st==='reveal')return[[g.ti+1>=g.order.length?'drawEnd':'drawNext',g.ti+1>=g.order.length?'Итоги круга':'Следующий художник ▶','gold']];return[['drawAgain','Ещё круг','gold']]},
   begin(g,w){g.word=w;g.st='draw';liveClear();setT(80)},
-  cmd(g,c){if(c==='drawRnd'&&g.st==='choose')this.begin(g,PK(g.opts));if(c==='drawStop'&&g.st==='draw'){g.st='reveal';g.tEnd=0}if(c==='drawNext'&&g.st==='reveal'){g.ti++;this.choose(g)}if(c==='drawEnd'&&g.st==='reveal'){g.st='end'}if(c==='drawAgain'&&g.st==='end')this.start(g)},
+  cmd(g,c){if(c==='drawRnd'&&g.st==='choose')this.begin(g,PK(g.opts));if(c==='drawStop'&&g.st==='draw'){g.st='reveal';g.tEnd=0}if(c==='drawNext'&&g.st==='reveal'){g.ti++;nextTurn(g);this.choose(g)}if(c==='drawEnd'&&g.st==='reveal'){g.st='end'}if(c==='drawAgain'&&g.st==='end')this.start(g)},
   tick(g){if(g.st==='draw')g.st='reveal'},
   msg(g,pid,m){const dr=this.drawer(g);
    if(pid===dr){if(m.k==='pick'&&g.st==='choose'&&g.opts.includes(m.w)){this.begin(g,m.w);return}
@@ -1137,7 +1138,7 @@ const GAMES={
   cmd(g,c){if(c==='humSkip'&&g.st==='rec')this.ready(g);if(c==='humPlay')this.play(g);if(c==='humGive'&&(g.st==='guess'||g.st==='buzz'))g.st='reveal';
    if(c==='humOk'&&g.st==='buzz'){addPts(g.bt,200);addPts(this.hummer(g),100);g.st='reveal'}
    if(c==='humNo'&&g.st==='buzz'){g.lock[g.bt]=Date.now()+5000;g.bt=null;g.st='guess';setTimeout(changed,5100)}
-   if(c==='humNext'&&g.st==='reveal'){g.ti++;this.ready(g)}},
+   if(c==='humNext'&&g.st==='reveal'){g.ti++;nextTurn(g);this.ready(g)}},
   msg(g,pid,m){if(m.k==='rec'&&g.st==='rec'&&pid===this.hummer(g)&&m.b){try{const b=new Blob([m.b],{type:typeof m.mime==='string'?m.mime:'audio/webm'});if(b.size>3e6)return;const id='a'+Date.now();AUD[id]=URL.createObjectURL(b);g.rec=id;g.st='guess';this.play(g)}catch(e){}}
    if(m.k==='buzz'&&g.st==='guess'&&pid!==this.hummer(g)&&!(g.lock[pid]>Date.now())){g.bt=pid;g.st='buzz';ding()}},
   pv(g,pid){const h=this.hummer(g);return{st:g.st,me:pid===h,hummer:h,song:pid===h||g.st==='reveal'?g.song:null,bt:g.bt,lock:Math.max(0,(g.lock[pid]||0)-Date.now())}},
