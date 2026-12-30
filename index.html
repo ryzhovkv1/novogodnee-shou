@@ -203,6 +203,9 @@ body.phone #phone{display:block}
 @keyframes twist{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
 @keyframes legL{from{transform:rotate(0)}to{transform:rotate(16deg)}}
 @keyframes legR{from{transform:rotate(0)}to{transform:rotate(-16deg)}}
+#smTv{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:25;display:flex;gap:18px;align-items:center;width:min(92%,980px);padding:18px 26px;border-radius:22px;background:#2b0a16;border:3px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.6);font-size:clamp(18px,1.7vw,30px);animation:wfade .35s ease-out}#smTv[hidden],#smL[hidden],#smP[hidden]{display:none}#smTv b{color:var(--gold);font-size:1.15em}i.smk{font-style:normal}#smTv p{margin:4px 0 0}#smTv .smi{font-size:3em;line-height:1;flex:none;min-width:1.2em;text-align:center}#smTv .smi .av{width:1.7em;height:1.7em}#smTv .smp{font-size:.8em;opacity:.9}
+#smL{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}#smL button{margin:0;width:auto;min-height:42px;padding:8px 14px;font-size:15px}#smL .smm{flex:1;background:var(--gold);color:#2b0a16;font-weight:700}#smL .hot{animation:smhot 1s ease-in-out infinite}@keyframes smhot{50%{transform:scale(1.04);box-shadow:0 0 18px var(--gold)}}
+#smP{position:fixed;inset:0;z-index:40;background:rgba(15,3,9,.88);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}.smcard{width:100%;max-width:460px;max-height:100%;overflow:auto;background:#3a1020;border-radius:20px;padding:20px;text-align:center;border:2px solid var(--gold)}.smcard>button{width:100%;margin-top:10px}.smt{font-size:24px;font-weight:700;line-height:1.3;margin:14px 0;padding:16px;border-radius:14px;background:rgba(255,211,122,.14)}
 #welcome{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(90,22,48,.92),rgba(20,5,12,.96));animation:wfade .35s ease-out}
 #welcome[hidden]{display:none}
 @keyframes wfade{from{opacity:0}to{opacity:1}}
@@ -325,15 +328,15 @@ img.stk{object-fit:contain!important;border-radius:0!important;background:none!i
 <div class="wrap">
 <header><div class="logo">Новогоднее шоу</div><nav><button data-v="show">Игра</button><button data-v="songs">Песни</button><button data-v="set">Настройки</button></nav></header>
 <section class="view" id="v-show"><div class="grid">
- <div class="stage" id="stage"><div id="scr"></div><div id="welcome" hidden></div><div id="toast" role="status" hidden></div><div id="fsbar" hidden></div></div>
+ <div class="stage" id="stage"><div id="scr"></div><div id="welcome" hidden></div><div id="smTv" role="status" hidden></div><div id="toast" role="status" hidden></div><div id="fsbar" hidden></div></div>
  <aside class="side"><div class="card"><h3>Управление</h3><div id="ctl"></div><button id="fs" style="margin-top:8px">На весь экран</button></div><div class="card"><h3>Игроки</h3><div id="side"></div></div></aside>
 </div></section>
 <section class="view" id="v-songs" hidden><p class="note">По 6 песен на раунд. В игру попадают песни с текстом. Загрузите минус, вставьте текст или файл .lrc, отметьте тайминг и выберите пропуски (раунды 1 и 3) или подмены (раунд 2).</p><div class="bulk"><label class="gold filebtn">🎵 Загрузить сразу несколько песен<input type="file" id="bulkIn" accept="audio/*" multiple hidden></label><span class="note" id="bulkMsg">Названия возьмутся из имён файлов. Песни без слова «минус» в названии получат галочку «Приглушать голос».</span></div><div class="songs" id="slist"></div><div id="ed"></div></section>
-<section class="view" id="v-set" hidden><div class="cols"><div class="card"><h3>🔒 Вход в игру</h3><div id="passBox"></div></div><div class="card"><h3>📷 Фото гостей</h3><div id="arcBox"></div></div><div class="card"><h3>🎉 Приветствие гостей</h3><div id="welBox"></div></div><div class="card"><h3>🎵 Фоновая музыка</h3><div id="bgmBox"></div></div><div class="card"><h3>💾 Резервная копия</h3><div id="bkBox"></div></div><div class="card"><h3>Правила раундов и звук</h3><div id="setBox"></div></div>
+<section class="view" id="v-set" hidden><div class="cols"><div class="card"><h3>🔒 Вход в игру</h3><div id="passBox"></div></div><div class="card"><h3>📷 Фото гостей</h3><div id="arcBox"></div></div><div class="card"><h3>🎉 Приветствие гостей</h3><div id="welBox"></div></div><div class="card"><h3>🤫 Секретные задания</h3><div id="smBox"></div></div><div class="card"><h3>🎵 Фоновая музыка</h3><div id="bgmBox"></div></div><div class="card"><h3>💾 Резервная копия</h3><div id="bkBox"></div></div><div class="card"><h3>Правила раундов и звук</h3><div id="setBox"></div></div>
  <div class="card"><h3>Игра</h3><p class="note">«Начать вечер заново» — все очки, звёзды и игры на паузе обнуляются, игроки остаются. «Сбросить всё» — убрать и игроков.</p><div class="row"><button id="gNew">Начать вечер заново</button><button class="no" id="gReset">Сбросить всё</button></div></div></div></section>
 </div>
 <button id="unlock" hidden>🔊 Нажмите в любом месте, чтобы включить музыку</button>
-<div id="phone"><div id="phHead"></div><div id="phBody"></div></div>
+<div id="phone"><div id="phHead"></div><div id="smL" hidden></div><div id="phBody"></div><div id="smP" hidden></div></div>
 <script>
 {
 /* audio: blobs in IndexedDB */
@@ -376,7 +379,7 @@ const GS0=()=>({locked:false,ban:{},pend:{},ps:{},g:null,pg:null,ph:'lobby',play
 let GS=null;if(!IS_PHONE){try{GS=JSON.parse(localStorage.getItem(GKEY))}catch(e){}if(!GS||!GS.players)GS=GS0();for(const p of Object.values(GS.players))p.on=false;if(GS.ph==='sing')GS.ph='ready';}
 let gsT=0;const gsave=()=>{clearTimeout(gsT);gsT=setTimeout(()=>{try{localStorage.setItem(GKEY,JSON.stringify(GS))}catch(e){}},300)};
 if(GS){GS.ban={};GS.sv=GS.sv||{};if(GS.paused){if(GS.pg==='mel')GS.sv.mel=GS.paused;else if(GS.g)GS.sv[GS.pg]=GS.g;GS.last=GS.pg;delete GS.paused}}
-let ARMZ=0;function zeroAll(){newGame();GS.ps={};GS.sv={};GS.last=null;GS.end=null;GS.g=null;GS.ph='lobby'}
+let ARMZ=0;function zeroAll(){newGame();GS.ps={};GS.sv={};GS.last=null;GS.end=null;GS.g=null;GS.ph='lobby';smReset()}
 let ARMF=0,TOAST=null;const toast=t=>{TOAST={t,at:Date.now()};setTimeout(changed,5100)};
 const team=id=>GS.teams.find(t=>t.id===id);
 const tname=id=>{const t=team(id);return t?t.name:'—'};
@@ -412,7 +415,7 @@ function mqtt(url,sub,onPub,onUp){let w=null,pt=0,up=false,dead=false,last=0,buf
  open();return{pub:(t,d)=>{if(up&&w.readyState===1)w.send(pkt(48,str(t),d))},up:()=>up,stop:()=>{dead=true;try{w.close()}catch(e){}}}}
 async function rlKeys(k){const h=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',U8(s)));return{T:'nsh/'+[...(await h('t'+k)).slice(0,10)].map(x=>x.toString(16).padStart(2,'0')).join(''),K:await crypto.subtle.importKey('raw',await h('k'+k),'AES-GCM',false,['encrypt','decrypt'])}}
 /* long messages go in parts; the order is kept */
-function rlPipe(K,out){let q=Promise.resolve(),n=0;return(from,d)=>{const s=JSON.stringify(d);if(s.length>1.2e6)return;const id=++n,c=Math.ceil(s.length/60000);for(let i=0;i<c;i++){const o=U8(JSON.stringify({f:from,id,i,c,s:s.slice(i*60000,(i+1)*60000)}));q=q.then(async()=>{const iv=crypto.getRandomValues(new Uint8Array(12)),e=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},K,o)),r=new Uint8Array(12+e.length);r.set(iv);r.set(e,12);out(r)}).catch(()=>{})}}}
+function rlPipe(K,out){let q=Promise.resolve(),n=0;return(from,d)=>{const s=JSON.stringify(d);if(s.length>4e6)return;const id=++n,c=Math.ceil(s.length/60000);for(let i=0;i<c;i++){const o=U8(JSON.stringify({f:from,id,i,c,s:s.slice(i*60000,(i+1)*60000)}));q=q.then(async()=>{const iv=crypto.getRandomValues(new Uint8Array(12)),e=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},K,o)),r=new Uint8Array(12+e.length);r.set(iv);r.set(e,12);out(r)}).catch(()=>{})}}}
 function rlRead(K,onD){let q=Promise.resolve();const P={};return b=>{q=q.then(async()=>{const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},K,b.slice(12))));if(o.c===1){onD(o.f,JSON.parse(o.s));return}const k=o.f+'|'+o.id,z=P[o.f]&&P[o.f].k===k?P[o.f]:(P[o.f]={k,a:[]});z.a[o.i]=o.s;if(z.a.filter(x=>x!=null).length===o.c){delete P[o.f];onD(o.f,JSON.parse(z.a.join('')))}}).catch(()=>{})}}
 const RLH={on:false,up:false,peers:new Map(),send:()=>{},bcast:()=>{},main:true};
 async function relayHost(k,onMsg){if(RLH.on||!k||!window.WebSocket||!(window.crypto&&crypto.subtle))return;RLH.on=true;
@@ -430,7 +433,7 @@ async function relayPhone(k,onMsg,onS){if(!k||!window.WebSocket||!(window.crypto
 function hostNet(onMsg,onGone){let code;try{code=localStorage.getItem('meloman-code')}catch(e){}
  if(!code){code=Math.random().toString(36).slice(2,8);try{localStorage.setItem('meloman-code',code)}catch(e){}}
  let key='';try{key=localStorage.getItem('meloman-key')||''}catch(e){}if(!/^[a-z0-9]{16}$/.test(key)){key=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>(x%36).toString(36)).join('');try{localStorage.setItem('meloman-key',key)}catch(e){}}
- const link=()=>location.origin+location.pathname+'?join='+code+'&k='+key+(QS.get('relay')?'&relay=1':'')+'&v=12302055';
+ const link=()=>location.origin+location.pathname+'?join='+code+'&k='+key+(QS.get('relay')?'&relay=1':'')+'&v=12310021';
  if(!JOIN)JOIN=link()+(QS.get('local')?'&local=1':'');
  if(!QS.get('local'))relayHost(key,onMsg);
  if(!window.Peer&&!QS.get('local')&&!QS.get('relay')&&!hostNet.waited){hostNet.w=(hostNet.w||0)+1;if(hostNet.w<40){setTimeout(()=>hostNet(onMsg,onGone),200);return}}
@@ -464,7 +467,7 @@ function phoneNet(onMsg,onStatus){
 /* host: state sync */
 const CID={};let syT=0;
 function buildV(pid){const nowMs=Date.now(),st=singTeam(),s=GS.cur&&songById(GS.cur),gm=GS.ph==='g'&&GS.g&&GAMES[GS.g.id];
- return{pts:S.pts,gp:GS.ph==='g'&&GS.g&&GS.g.pt?GS.g.pt[pid]||0:0,ph:GS.ph,r:GS.r,admin:GS.admin,ps:GS.ps,acts:actions(),end:GS.ph==='gend'&&GS.end?{name:gameName(GS.end.id),d:GS.end.d[pid]||0,s:(GS.end.st||{})[pid]||0,pl:new Set(Object.values(GS.end.d).filter(x=>x>(GS.end.d[pid]||0))).size+1}:null,award:GS.award||null,msg:pid===GS.admin&&TOAST&&Date.now()-TOAST.at<5000?TOAST.t:null,ans:pid===GS.admin?hostAns():null,g:gm?Object.assign({id:GS.g.id,tl:tLeft(),td:GS.g.tDur||0},gm.pv(GS.g,pid)):null,
+ return{sm:smView(pid),pts:S.pts,gp:GS.ph==='g'&&GS.g&&GS.g.pt?GS.g.pt[pid]||0:0,ph:GS.ph,r:GS.r,admin:GS.admin,ps:GS.ps,acts:actions(),end:GS.ph==='gend'&&GS.end?{name:gameName(GS.end.id),d:GS.end.d[pid]||0,s:(GS.end.st||{})[pid]||0,pl:new Set(Object.values(GS.end.d).filter(x=>x>(GS.end.d[pid]||0))).size+1}:null,award:GS.award||null,msg:pid===GS.admin&&TOAST&&Date.now()-TOAST.at<5000?TOAST.t:null,ans:pid===GS.admin?hostAns():null,g:gm?Object.assign({id:GS.g.id,tl:tLeft(),td:GS.g.tDur||0},gm.pv(GS.g,pid)):null,
   players:Object.values(GS.players).map(p=>({pid:p.pid,name:p.name,team:p.team,on:!!p.on,av:p.av||0})),
   teams:GS.teams.map(t=>({id:t.id,name:t.name,members:t.members,score:t.score})),reqs:GS.reqs,
   rb:GS.ph==='rebus'?{ph:RB.ph,rid:RB.rid,cont:contenders(),bt:RB.bt,bp:RB.bp,win:RB.win,lock:Object.fromEntries(Object.entries(RB.lock).map(([k,v])=>[k,v-nowMs]).filter(x=>x[1]>0)),songs:freeSongs().map(x=>({id:x.id,title:x.title,artist:x.artist}))}:null,
@@ -499,6 +502,7 @@ function onMsg(cid,m){if(!m||typeof m!=='object')return;
   case 'pick':if(GS.ph==='rebus'&&RB.ph==='pick'&&me.team===RB.win)assign(String(m.id));break;
   case 'singer':if(GS.ph==='singer'&&me.team===singTeam())setSinger(String(m.pid));break;
   case 'sr':if(pid===GS.singer&&GS.ph==='sing'){const txt=String(m.txt||'').slice(0,300);SRL.push({t:now(),txt});HEARD=txt;const h=$('#heard');if(h)h.textContent=txt;}return;
+  case 'sm':smMsg(pid,m);break;
   case 'mic':if(pid===GS.singer)GS.mic=!!m.on;break;
   default:return}
  changed()}
@@ -801,7 +805,7 @@ function renderPhone(){const B=$('#phBody');if(!B)return;const me=V&&V.players.f
  B.querySelectorAll('[data-keep]').forEach(x=>{const k=x.dataset.keep;if(k in keep){if(x.type==='radio')x.checked=keep[k];else x.value=keep[k]}});if(foc){const f=B.querySelector(`[data-keep="${foc}"]`);if(f)f.focus()}
  const ps=B.querySelector('#padSlot');if(ps)ps.appendChild(pad(ps.dataset.pad,ps.dataset.live==='1'));memo()}
 function phoneInit(){document.body.classList.add('phone');setInterval(()=>{if(JAT&&!V)renderPhone()},2000);setInterval(()=>{if(PCON&&NAME&&!V&&!DENIED&&!WAITING)hello()},2000);if(QS.get('local'))window.__t={send:d=>NET.send(d)};
- phoneNet(m=>{if(m&&m.t==='dz'){dzRemote(m);return}if(m&&m.t==='who'){if(JOINED&&NAME&&!DENIED){V=null;hello();renderPhone()}return}if(m&&m.t==='wait'){WAITING=true;renderPhone();return}if(m&&m.t==='deny'){if(m.why==='pass'){setJoined(false);STEP='confirm'}WAITING=false;DENY=m.why||'pass';DENIED=true;PMSG={pass:PASS?'Неверный пароль — уточните у ведущего':'Для входа нужен пароль — спросите у ведущего',taken:'Этот игрок уже вошёл с другого телефона',kicked:'Ведущий убрал вас из игры',ban:'Вас удалили из игры'}[DENY]||'Вход закрыт';if(DENY==='kicked'){V=null}renderPhone();return}if(m&&m.t==='st'&&m.v){DENIED=false;WAITING=false;wake()}if(m&&m.t==='img'&&typeof m.id==='string'&&typeof m.d==='string'&&m.d.startsWith('data:image/')){IMGC[m.id]=m.d;renderPhone();return}if(m&&m.t==='st'&&m.v){V=m.v;if(RAWSF&&V.players&&V.players.some(p=>p.pid===PID)){NET.send({t:'arch',k:'selfie',d:RAWSF});RAWSF=null}GT_END=V.g&&V.g.tl?Date.now()+V.g.tl:0;const tnow=Date.now();LOCKS={};if(V.rb)for(const [k,ms] of Object.entries(V.rb.lock||{}))LOCKS[k]=tnow+ms;renderPhone()}},on=>{PCON=on;if(on){hello()}renderPhone()});
+ phoneNet(m=>{if(m&&m.t==='dz'){dzRemote(m);return}if(m&&m.t==='who'){if(JOINED&&NAME&&!DENIED){V=null;hello();renderPhone()}return}if(m&&m.t==='wait'){WAITING=true;renderPhone();return}if(m&&m.t==='deny'){if(m.why==='pass'){setJoined(false);STEP='confirm'}WAITING=false;DENY=m.why||'pass';DENIED=true;PMSG={pass:PASS?'Неверный пароль — уточните у ведущего':'Для входа нужен пароль — спросите у ведущего',taken:'Этот игрок уже вошёл с другого телефона',kicked:'Ведущий убрал вас из игры',ban:'Вас удалили из игры'}[DENY]||'Вход закрыт';if(DENY==='kicked'){V=null}renderPhone();return}if(m&&m.t==='st'&&m.v){DENIED=false;WAITING=false;wake()}if(m&&m.t==='img'&&typeof m.id==='string'&&typeof m.d==='string'&&m.d.startsWith('data:image/')){IMGC[m.id]=m.d;renderPhone();return}if(m&&m.t==='st'&&m.v){V=m.v;if(V.sm&&V.sm.my)SMEND=Date.now()+V.sm.my.tl;if(RAWSF&&V.players&&V.players.some(p=>p.pid===PID)){NET.send({t:'arch',k:'selfie',d:RAWSF});RAWSF=null}GT_END=V.g&&V.g.tl?Date.now()+V.g.tl:0;const tnow=Date.now();LOCKS={};if(V.rb)for(const [k,ms] of Object.entries(V.rb.lock||{}))LOCKS[k]=tnow+ms;renderPhone()}},on=>{PCON=on;if(on){hello()}renderPhone()});
  document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='phConfirm'){const pp=$('#phPass');if(pp){PASS=pp.value.trim();try{localStorage.setItem('meloman-pass',PASS)}catch(x){}}DENIED=false;setJoined(true);STEP='';PMSG='';FRESH=1;setTimeout(()=>{FRESH=0},8000);hello();renderPhone();return}
   if(b.id==='phReload'){location.reload();return}if(b.id==='phCancelJ'){setJoined(false);JAT=0;STEP='confirm';renderPhone();return}
@@ -849,7 +853,7 @@ function healGame(g){if(!g)return;const old=GS.g;GS.g=g;try{if(g.id==='foto')GAM
 function healAll(){if(GS.ph==='g'){if(GS.g&&GAMES[GS.g.id])healGame(GS.g);else GS.ph='menu'}for(const [k,g] of Object.entries(GS.sv))if(k!=='mel'){if(GAMES[k]&&g&&g.id)healGame(g);else delete GS.sv[k]}for(const k in GS.sv)if(k!=='mel'&&GS.sv[k].tEnd){GS.sv[k].tRem=Math.max(0,GS.sv[k].tEnd-Date.now());GS.sv[k].tEnd=0}}
 /* host init + views */
 function showView(v){if(!['show','songs','set'].includes(v))v='show';view=v;document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!=='v-'+v);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));if(v!=='songs'){syncEnd();const op=document.getElementById('ePl');if(op)op.pause()}if(v==='songs'){slist();editor()}if(v==='set')settings();render()}
-function settings(){arcUi();$('#passBox').innerHTML=`<label for="passIn">Пароль для входа гостей (пусто — без пароля)</label><input id="passIn" maxlength="20" autocomplete="off" value="${esc(S.pass||'')}" placeholder="Например, ёлка2027"><label class="chk"><input type="checkbox" id="showPass"${S.showPass?' checked':''}> Показывать пароль на главном экране</label><p class="note">Кто уже вошёл в игру, при переподключении пароль не вводит. Большие и маленькие буквы не важны.</p>${Object.keys(GS.ban||{}).length?`<p class="note">Удалённые игроки: ${Object.entries(GS.ban).map(([k,n])=>`${esc(n)} <button class="sm" data-c="unban" data-a="${esc(k)}">вернуть</button>`).join(' ')}</p>`:''}`;
+function settings(){arcUi();smUi();$('#passBox').innerHTML=`<label for="passIn">Пароль для входа гостей (пусто — без пароля)</label><input id="passIn" maxlength="20" autocomplete="off" value="${esc(S.pass||'')}" placeholder="Например, ёлка2027"><label class="chk"><input type="checkbox" id="showPass"${S.showPass?' checked':''}> Показывать пароль на главном экране</label><p class="note">Кто уже вошёл в игру, при переподключении пароль не вводит. Большие и маленькие буквы не важны.</p>${Object.keys(GS.ban||{}).length?`<p class="note">Удалённые игроки: ${Object.entries(GS.ban).map(([k,n])=>`${esc(n)} <button class="sm" data-c="unban" data-a="${esc(k)}">вернуть</button>`).join(' ')}</p>`:''}`;
  $('#bgmBox').innerHTML=`<label class="chk"><input type="checkbox" id="bgmOn"${S.bgmOn!==false?' checked':''}> Играть фоновую музыку</label><p class="note">Звучит на главном экране, в меню и в играх без пения. Сама затихает в «Меломане» и «Напой песню».</p><label for="bgmVol">Громкость: <span id="bgmVolN">${S.bgmVol??35}</span>%</label><input type="range" id="bgmVol" min="5" max="100" value="${S.bgmVol??35}"><label for="bgmF">Своя музыка (mp3) — вместо встроенной мелодии</label><input type="file" id="bgmF" accept="audio/*"><div class="row" style="margin-top:8px"><button id="bgmDel">Вернуть встроенную мелодию</button><span class="note" id="bgmN"></span></div>`;urlA('bgm').then(u=>{const n=$('#bgmN');if(n)n.textContent=u?'Загружена своя музыка':'Играет встроенная мелодия'});
  welUi();
  $('#bkBox').innerHTML='<p class="note">Песни, тексты, тайминги, пропуски и настройки. Минусы в копию не входят — их нужно будет загрузить заново.</p><div class="row"><button id="bkSave">⬇ Скачать копию</button><label class="btnlike">⬆ Загрузить копию<input type="file" id="bkLoad" accept=".json,application/json" hidden></label></div><p class="note" id="bkMsg"></p>';$('#setBox').innerHTML=`<label class="chk"><input type="checkbox" id="adult"${S.adult===false?'':' checked'}> Вопросы 18+ в «Кто из нас?» (снимите, если за столом дети)</label>`+[0,1,2].map(r=>`<div class="row" style="margin:8px 0"><b style="width:86px">Раунд ${r+1}</b><label style="margin:0;flex:1">${r===1?'подмен':'пропусков'}<input type="number" min="1" max="15" data-need="${r}" value="${S.need[r]}"></label><label style="margin:0;flex:1">очков за слово<input type="number" min="0" step="50" data-pts="${r}" value="${S.pts[r]}"></label></div>`).join('')+
@@ -1577,6 +1581,74 @@ if(!IS_PHONE){document.addEventListener('change',async e=>{const d=e.target.data
   if(d.wx){if(!d.sure){d.sure=1;b.textContent='Точно?';setTimeout(()=>{if(b.isConnected){delete d.sure;b.textContent='✕'}},3500);return}welStop();duck(false);S.wel=S.wel.filter(y=>y.id!==d.wx);save();const k=welKey(d.wx),D=await db();if(D)try{D.transaction('a','readwrite').objectStore('a').delete(k)}catch(x){}if(urls[k]){URL.revokeObjectURL(urls[k]);delete urls[k]}welUi()}})}
 /* phone: ask the host for the list before joining */
 
+
+/* === secret missions: run over the whole evening, independent of the current game === */
+const SMT=['Скажи тост в честь любого предмета на столе','Трижды за разговор вставь слово «кстати, о птицах»','Уговори кого-нибудь съесть мандарин из твоих рук','Убеди соседа, что вы уже встречались в прошлой жизни','Поменяйся с кем-нибудь местами, не объясняя зачем','Начни аплодировать без причины так, чтобы подхватили ещё двое','Заставь кого-нибудь произнести слово «пингвин»','Сделай комплимент трём разным людям подряд','Расскажи выдуманную новость так, чтобы тебе поверили','Чокнись бокалом с каждым за столом','Сфотографируйся с кем-нибудь в позе супергероев','Ответь на три вопроса вопросом','Говори о себе в третьем лице, пока кто-нибудь не удивится','Уговори кого-нибудь станцевать с тобой десять секунд','Незаметно надень или повесь на себя что-нибудь с ёлки или со стола','Пожалуйся, что у тебя украли вилку, и начни её искать','Обними кого-нибудь со словами «спасибо, что ты есть»','Спой строчку любой песни вместо ответа','Убеди кого-нибудь показать, как он изображает курицу','Предложи тост шёпотом, чтобы все замолчали и слушали','Назови кого-нибудь чужим именем дважды подряд','Покажи на потолок и сделай так, чтобы туда посмотрели трое','Восхищайся салатом так, будто ешь его впервые в жизни','Попроси у кого-нибудь автограф','Три минуты поправляй причёску каждый раз, когда с тобой заговорят','Уговори двоих сказать хором «С Новым годом!»','Пройди мимо всех походкой модели','Расскажи, что тебе сегодня снился кто-то из гостей','Сыграй с кем-нибудь в «камень, ножницы, бумага»','Чихни очень громко и поблагодари всех речью, как на «Оскаре»','Спроси у троих, который час','Построй на столе башню из трёх предметов','Пожми руку двум гостям и представься, будто вы незнакомы','Уговори кого-нибудь обменяться с тобой чем-нибудь: шапкой, браслетом, носком','Изобрази, что тебе звонит Дед Мороз, и поговори с ним вслух','Замри на пять секунд посреди фразы, а потом продолжай как ни в чём не бывало','Угадай вслух знак зодиака двух гостей','Заставь кого-нибудь рассказать стишок со словами «а то подарка не будет»','Подмигни трём разным людям','Скажи «это ещё что, вот в 2007-м…» и придумай продолжение','Сделай вид, что понимаешь язык кота, ёлки или холодильника, и переведи','Соври про своё детство и добейся вопроса «серьёзно?»'];
+const SMKEY='meloman-sm',SMLEN=window.__sml||180000,SMOFF=window.__smo||75000;let SM=(()=>{try{return JSON.parse(localStorage.getItem(SMKEY))||{}}catch(e){return{}}})();
+const smSave=()=>{try{localStorage.setItem(SMKEY,JSON.stringify(SM))}catch(e){}},smGap=()=>{const m=+(S.smMin||6);return m*60000*(.75+Math.random()*.5)};
+const smReset=()=>{SM={};smSave()};
+/* who can get a mission now: online and not singing at the moment */
+const smFree=ex=>Object.values(GS.players).filter(p=>p.on&&!ex.includes(p.pid)&&p.pid!==GS.singer);
+function smPick(ex){const L=smFree(ex);if(!L.length)return null;const c=p=>(SM.cnt||{})[p.pid]||0,m=Math.min(...L.map(c));return PK(L.filter(p=>c(p)===m)).pid}
+function smOffer(pid,task,from,seen){SM.cnt=SM.cnt||{};SM.cnt[pid]=(SM.cnt[pid]||0)+1;SM.cur={id:Math.random().toString(36).slice(2,8),st:'offer',pid,task,from:from||null,seen:[...seen,pid],until:Date.now()+SMOFF}}
+function smNew(){const pid=smPick(SM.last?[SM.last]:[])||smPick([]);if(!pid)return false;let L=SMT.filter(t=>!(SM.used||[]).includes(t));if(!L.length){SM.used=[];L=SMT}const t=PK(L);SM.used=[...(SM.used||[]),t];smOffer(pid,t,null,[]);return true}
+/* at most four people see one mission */
+function smPass(to){const c=SM.cur;if(!c)return;const from=c.pid;if(!to||!GS.players[to]||!GS.players[to].on||c.seen.includes(to))to=smPick(c.seen);if(!to||c.seen.length>=4){smEnd();return}smOffer(to,c.task,from,c.seen)}
+function smEnd(){if(SM.cur)SM.last=SM.cur.pid;SM.cur=null;SM.next=Date.now()+smGap()}
+const smStar=(pid,n)=>{if(!GS.players[pid])return;GS.ps=GS.ps||{};GS.ps[pid]=Math.max(0,(GS.ps[pid]||0)+n)};
+function smShow(o){o.at=Date.now();SM.q=[...(SM.q||[]),o]}
+function smMsg(pid,m){const c=SM.cur,now=Date.now(),mine=c&&c.pid===pid&&m.id===c.id;
+ if(m.a==='yes'&&mine&&c.st==='offer'){c.st='run';c.end=now+SMLEN;c.done=false}
+ else if(m.a==='pass'&&mine&&c.st==='offer')smPass(String(m.to||''));
+ else if(m.a==='done'&&mine&&(c.st==='run'||c.st==='ask')){c.done=true;if(c.st==='ask')smWin()}
+ else if(m.a==='no'&&mine&&(c.st==='run'||c.st==='ask'))smEnd();
+ else if(m.a==='catch'){SM.cool=SM.cool||{};SM.say=SM.say||{};if((SM.cool[pid]||0)>now||String(m.to)===pid)return;
+  if(c&&c.pid===String(m.to)&&(c.st==='run'||c.st==='ask')){smStar(pid,50);smShow({k:'caught',pid:c.pid,by:pid,task:c.task,id:c.id});smEnd()}
+  else{SM.cool[pid]=now+60000;SM.say[pid]={t:'Мимо! У этого гостя сейчас нет задания.',at:now}}}
+ else if(m.a==='undo'&&pid===GS.admin)smUndo();
+ smSave()}
+function smWin(){const c=SM.cur;if(!c)return;smStar(c.pid,100);smShow({k:'ok',pid:c.pid,task:c.task,id:c.id});smEnd()}
+function smUndo(){const o=SM.on;if(o&&o.k==='ok'&&!o.no){o.no=true;smStar(o.pid,-100);SM.until=Date.now()+4000;smSave();smTv();changed()}}
+function smTv(){const B=$('#smTv');if(!B)return;const o=SM.on;let h='';
+ if(o)h=o.k==='info'?`<div class="smi">🤫</div><div><b>Внимание, секретные задания!</b><p>Время от времени кому-то на телефон придёт тайное задание. Выполнил и никто не догадался — 100 ⭐. Заметили странное поведение? Жмите 🕵️ на телефоне: поймавший получит 50 ⭐.</p></div>`
+  :o.k==='ok'?`<div class="smi">${pav(o.pid)}</div><div><b>${o.no?`Не засчитано: ${esc(pname(o.pid))}`:`🤫 ${esc(pname(o.pid))}: секретное задание выполнено!`}</b><p>«${esc(o.task)}»</p>${o.no?'':'<p class="smp">Никто не догадался · +100 ⭐ <button class="sm" data-smno="1">Не засчитать</button></p>'}</div>`
+  :`<div class="smi">${pav(o.pid)}</div><div><b>🕵️ ${esc(pname(o.by))} раскрывает тайну! Попался гость ${esc(pname(o.pid))}</b><p>Задание было: «${esc(o.task)}»</p><p class="smp">${esc(pname(o.by))}: +50 ⭐</p></div>`;
+ if(B._h!==h){B._h=h;B.innerHTML=h;B.hidden=!h}}
+function smTick(){if(IS_PHONE||!GS)return;const now=Date.now(),c=SM.cur,k0=JSON.stringify([SM.cur,SM.on]);
+ /* a message on the TV waits until the song and the greeting are over */
+ if(SM.on&&now>SM.until){SM.on=null}
+ if(!SM.on&&SM.q&&SM.q.length&&GS.ph!=='sing'&&$('#welcome').hidden&&!(GS.ph==='g'&&GS.g&&GS.g.tEnd>now&&now-(SM.q[0].at||0)<90000)){SM.on=SM.q.shift();SM.until=now+(SM.on.k==='info'?18000:15000);ding()}
+ if(S.smOn===false){SM.cur=null;SM.next=0}
+ else{if(c){const p=GS.players[c.pid];
+   if(!p)smEnd();
+   else if(c.st==='offer'){if(now>c.until||(!p.on&&now-(p.seen||0)>20000))smPass('')}
+   else if(c.st==='run'&&now>c.end){if(c.done)smWin();else{c.st='ask';c.until=now+30000}}
+   else if(c.st==='ask'&&now>c.until)smEnd()}
+  else if(GS.ph!=='lobby'&&smFree([]).length>=3){if(!SM.ann){SM.ann=1;smShow({k:'info'});SM.next=now+Math.min(180000,smGap())}else if(!SM.next)SM.next=now+smGap();else if(now>SM.next&&GS.ph!=='sing'&&!smNew())SM.next=now+30000}}
+ smTv();if(k0!==JSON.stringify([SM.cur,SM.on])){smSave();changed()}}
+/* what one phone may know: only its own mission */
+function smView(pid){const c=SM.cur,now=Date.now(),y=(SM.say||{})[pid],o=SM.on;return{on:S.smOn!==false&&GS.ph!=='lobby'&&Object.keys(GS.players).length>=3,cool:Math.max(0,((SM.cool||{})[pid]||0)-now),say:y&&now-y.at<6000?y.t:'',undo:pid===GS.admin&&o&&o.k==='ok'&&!o.no?pname(o.pid)+': «'+o.task+'»':'',
+ my:c&&c.pid===pid?{id:c.id,st:c.st,task:c.task,from:c.from?pname(c.from):'',tl:Math.max(0,(c.st==='run'?c.end:c.until)-now),done:!!c.done,last:c.seen.length>=4,to:c.st==='offer'?Object.values(GS.players).filter(p=>p.on&&!c.seen.includes(p.pid)).map(p=>p.pid):[]}:null}}
+if(!IS_PHONE)setInterval(smTick,1000);
+function smUi(){const B=$('#smBox');if(B)B.innerHTML=`<label class="chk"><input type="checkbox" id="smOn"${S.smOn===false?'':' checked'}> Присылать секретные задания</label><label for="smMin">Как часто</label><select id="smMin">${[[3,'примерно раз в 3 минуты'],[6,'примерно раз в 6 минут'],[10,'примерно раз в 10 минут'],[15,'примерно раз в 15 минут']].map(([v,t])=>`<option value="${v}"${+(S.smMin||6)===v?' selected':''}>${t}</option>`).join('')}</select><div class="row" style="margin-top:10px"><button id="smNow">🤫 Отправить задание сейчас</button></div><p class="note" id="smN">Задания приходят, когда игра началась и на связи хотя бы трое. Кому пришло, на экране не показывается.</p>`}
+if(!IS_PHONE){document.addEventListener('change',e=>{if(e.target.id==='smOn'){S.smOn=e.target.checked;save()}if(e.target.id==='smMin'){S.smMin=+e.target.value;SM.next=Date.now()+smGap();smSave();save()}});
+ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.smno)smUndo();if(b.id==='smNow'){const n=$('#smN');if(S.smOn===false)n.textContent='Сначала включите галочку выше.';else if(SM.cur)n.textContent='Одно задание уже выполняется — дождитесь его конца.';else if(smFree([]).length<3)n.textContent='Нужно, чтобы на связи было хотя бы трое гостей.';else if(smNew()){SM.ann=1;smSave();n.textContent='Отправлено одному из гостей.';changed()}}})}
+/* phone */
+let SMO='',SMEND=0,SMID='';
+const smClock=()=>{const s=Math.max(0,Math.ceil((SMEND-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function smPhone(){const P=$('#smP'),L=$('#smL');if(!P||!L)return;const s=V&&V.sm,my=s&&s.my,inG=V&&JOINED&&V.players.some(p=>p.pid===PID);
+ if(!inG||!s||(!s.on&&!my)){L.hidden=P.hidden=true;SMO='';return}
+ if(my&&SMID!==my.id+my.st){SMID=my.id+my.st;try{navigator.vibrate&&navigator.vibrate([90,60,90])}catch(e){}if(SMO==='to')SMO=''}if(!my&&(SMO==='my'||SMO==='to'))SMO='';
+ const l=(my?`<button class="smm${my.st==='run'?'':' hot'}" data-sm="my">🤫 ${my.st==='offer'?'Вам секретное задание!':my.st==='ask'?'Время вышло — успели?':'Задание · <i class="smk"></i>'}</button>`:'')+`<button class="smc" data-sm="catch">🕵️ Поймать</button>`+(s.undo?`<button class="smc" data-sma="undo">✖ Не засчитать</button>`:'')+(s.say?`<span class="note">${esc(s.say)}</span>`:'');L.hidden=false;if(L._h!==l){L._h=l;L.innerHTML=l}
+ const nm=id=>{const p=V.players.find(x=>x.pid===id);return p?p.name:''},X='<button data-sm="">Закрыть</button>';let h='';
+ if(SMO==='my'&&my)h=my.st==='offer'?`<h2>🤫 Секретное задание</h2>${my.from?`<p class="note">Вам его передал гость ${esc(my.from)}</p>`:''}<div class="smt">${esc(my.task)}</div><p class="note">На выполнение 3 минуты. Никому не говорите! Если никто не догадается — 100 ⭐.</p><button class="ok big" data-sma="yes">Согласиться</button><button data-sm="to">${my.last?'Отказаться':'Передать другому'}</button>${X}`
+  :my.st==='run'?`<h2>Осталось <i class="smk"></i></h2><div class="smt">${esc(my.task)}</div>${my.done?'<p>✅ Отмечено! Теперь не выдайте себя, пока идёт время.</p>':'<button class="ok big" data-sma="done">✅ Я выполнил</button><button data-sma="no">Не получится, сдаюсь</button>'}${X}`
+  :`<h2>Время вышло!</h2><div class="smt">${esc(my.task)}</div><button class="ok big" data-sma="done">✅ Да, выполнил</button><button data-sma="no">Нет, не успел</button>`;
+ else if(SMO==='to'&&my&&my.st==='offer')h=my.last?`<h2>Отказаться от задания?</h2><button class="big" data-sma="pass">Да, отказаться</button><button data-sm="my">← Назад</button>`:`<h2>Кому передать?</h2><div class="grid2">${my.to.map(id=>`<button class="pbtn" data-sma="pass" data-to="${esc(id)}">${esc(nm(id))}</button>`).join('')}</div>${my.to.length?'<button data-sma="pass">🎲 Кому-нибудь</button>':'<p class="note">Передать больше некому.</p><button data-sma="pass">Отказаться</button>'}<button data-sm="my">← Назад</button>`;
+ else if(SMO==='catch')h=`<h2>🕵️ Кто ведёт себя странно?</h2><p class="note">Угадаете, у кого секретное задание, — получите 50 ⭐. Ошибётесь — минута паузы.</p>${s.cool>0?`<p>Следующая попытка чуть позже.</p>`:`<div class="grid2">${V.players.filter(p=>p.pid!==PID).map(p=>`<button class="pbtn" data-sma="catch" data-to="${esc(p.pid)}">${esc(p.name)}</button>`).join('')}</div>`}${X}`;
+ P.hidden=!h;if(P._h!==h){P._h=h;P.innerHTML=h?`<div class="smcard">${h}</div>`:''}
+ const ck=smClock();document.querySelectorAll('.smk').forEach(x=>{if(x.textContent!==ck)x.textContent=ck})}
+if(IS_PHONE){setInterval(smPhone,300);document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.sm!=null){SMO=d.sm;smPhone()}else if(d.sma){NET.send({t:'sm',a:d.sma,to:d.to||'',id:V&&V.sm&&V.sm.my?V.sm.my.id:''});if(d.sma!=='yes')SMO='';smPhone()}})}
 
 /* background music */
 const BG={unlocked:false,mode:null,gain:null,timer:0,step:0,next:0,el:null,url:null};
