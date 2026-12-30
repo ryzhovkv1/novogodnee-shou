@@ -398,7 +398,7 @@ function qrSvg(t){try{return QRM.svg(t)}catch(e){return ''}}
 let NETST='wait',KICKARM=null;
 function hostNet(onMsg,onGone){let code;try{code=localStorage.getItem('meloman-code')}catch(e){}
  if(!code){code=Math.random().toString(36).slice(2,8);try{localStorage.setItem('meloman-code',code)}catch(e){}}
- const link=()=>location.origin+location.pathname+'?join='+code+'&v=12301855';
+ const link=()=>location.origin+location.pathname+'?join='+code+'&v=12301921';
  if(!JOIN)JOIN=link()+(window.Peer||!QS.get('local')?'':'&local=1');
  if(!window.Peer&&!QS.get('local')&&!hostNet.waited){hostNet.w=(hostNet.w||0)+1;if(hostNet.w<40){setTimeout(()=>hostNet(onMsg,onGone),200);return}}
  if(window.Peer&&!QS.get('local')){const conns=new Map();let tries=0;JOIN=link();NETST='wait';
@@ -695,7 +695,7 @@ async function wake(){try{if('wakeLock' in navigator&&!WL&&document.visibilitySt
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&V)wake()});try{PASS=localStorage.getItem('meloman-pass')||''}catch(e){}
 let AVSEL=-1;try{AVSEL=+(localStorage.getItem('meloman-av')??-1)}catch(e){}if(!(AVSEL>=0))AVSEL=Math.random()*17|0;
 let RAWSF=null;let SEX='';try{SEX=localStorage.getItem('meloman-sex')||''}catch(e){}
-let STEP='';let JOINED=false,FRESH=0,DANCE='tinh',WASIN=false;try{DANCE=localStorage.getItem('meloman-dance')||'tinh';WASIN=localStorage.getItem('meloman-joined')===CODE_IN}catch(e){}
+let STEP='';let JOINED=false,FRESH=0,DANCE='',WASIN=false;try{DANCE=localStorage.getItem('meloman-dance')||'';WASIN=localStorage.getItem('meloman-joined')===CODE_IN}catch(e){}
 const setJoined=v=>{JOINED=v;try{v?localStorage.setItem('meloman-joined',CODE_IN):localStorage.removeItem('meloman-joined')}catch(e){}};
 if(QS.get('local')&&QS.get('pid')&&QS.get('name'))JOINED=true;
 setInterval(()=>{if(IS_PHONE&&JOINED&&NAME&&PCON)try{NET.send({t:'hb'})}catch(e){}},3000);
@@ -719,7 +719,7 @@ function renderPhone(){const B=$('#phBody');if(!B)return;const me=V&&V.players.f
   const dots=n=>`<div class="steps">${[1,2,3].map(k=>`<i class="${k<=n?'on':''}"></i>`).join('')}<span>Шаг ${n} из 3</span></div>`,msg=PMSG?`<p class="note">${esc(PMSG)}</p>`:'',passF=DENIED&&DENY==='pass'?`<label for="phPass">Пароль</label><input id="phPass" maxlength="20" autocomplete="off" value="${esc(PASS)}" placeholder="Пароль от ведущего">`:'';
   if(STEP==='selfie'){B.innerHTML=`${dots(1)}<h2>Сделайте селфи</h2><p class="note">Ваше лицо будет танцевать на большом экране</p><div class="sfbig">${SELFIE?`<img${isStk(SELFIE)?' class="stk"':''} src="${SELFIE}" alt="Ваше селфи">`:'<span>🤳</span>'}</div><label class="${SELFIE?'':'gold big '}filebtn">📸 ${SFBUSY?'Обрабатываем…':SELFIE?'Переснять':'Сделать селфи'}<input type="file" id="selfieIn" accept="image/*" capture="user" hidden></label>${SELFIE?'<button class="gold big" id="stNext1">Дальше ▶</button>':''}${msg}`;return}
   if(STEP==='info'){B.innerHTML=`${dots(2)}<h2>Как вас зовут?</h2><label for="phName">Имя</label><input id="phName" maxlength="20" autocomplete="nickname" value="${esc(DRAFTN??NAME)}" placeholder="Например, Маша"><label>Пол</label><div class="sexrow"><button class="sexb${SEX==='m'?' on':''}" data-sex="m">👨 Мужчина</button><button class="sexb${SEX==='f'?' on':''}" data-sex="f">👩 Женщина</button></div>${passF}<button class="gold big" id="phGo">Дальше ▶</button><button id="stBack1">← Назад к селфи</button>${msg}`;return}
-  B.innerHTML=`${WASIN?'':dots(3)}<h2>${WASIN?'С возвращением, '+esc(NAME)+'!':'Это ваш персонаж!'}</h2><p class="note">${WASIN?'Вы ещё не в игре. Проверьте персонажа — и заходите.':'Выберите танец и песню, с которыми вы появитесь на экране.'}</p><div class="phdance">${dancerOf({pid:PID,ph:SELFIE,av:AVSEL,name:NAME,sx:SEX}).replace('<div class="dancer',`<div data-mv="${DANCE}" class="dancer`)}</div><div class="dgrid">${VIRAL.map(v=>`<button data-dn="${v[0]}" class="${DANCE===v[0]?'on':''}">${v[1]}</button>`).join('')}</div>${welSelHtml()}${passF}<button class="ok big" id="phConfirm">🎉 Войти в игру</button><div class="grid2"><button id="phPhoto">📸 Другое фото</button><button id="phBack">✏️ Имя и пол</button></div>${msg}`;return}
+  B.innerHTML=`${WASIN?'':dots(3)}<h2>${WASIN?'С возвращением, '+esc(NAME)+'!':'Это ваш персонаж!'}</h2><p class="note">${WASIN?'Вы ещё не в игре. Проверьте персонажа — и заходите.':'Выберите танец и песню, с которыми вы появитесь на экране.'}</p><div class="phdance">${dancerOf({pid:PID,ph:SELFIE,av:AVSEL,name:NAME,sx:SEX}).replace('<div class="dancer',`<div data-mv="${DANCE||'tinh'}" class="dancer`)}</div><div class="dgrid"><button data-dn="" class="${DANCE?'':'on'}">🎲 Любой</button>${VIRAL.map(v=>`<button data-dn="${v[0]}" class="${DANCE===v[0]?'on':''}">${v[1]}</button>`).join('')}</div>${welSelHtml()}${passF}<button class="ok big" id="phConfirm">🎉 Войти в игру</button><div class="grid2"><button id="phPhoto">📸 Другое фото</button><button id="phBack">✏️ Имя и пол</button></div>${msg}`;return}
  if(REC_ON&&!(V.song&&V.song.singer===PID&&['ready','sing'].includes(V.ph)))micStop();
  let h='';const ph=V.ph,rb=V.rb;
  const myD=`<div class="phdance sm">${dancerOf({pid:PID,ph:SELFIE,av:AVSEL,name:NAME,sx:SEX})}</div>`;
@@ -762,7 +762,7 @@ function phoneInit(){document.body.classList.add('phone');setInterval(()=>{if(PC
   if(b.id==='phConfirm'){const pp=$('#phPass');if(pp){PASS=pp.value.trim();try{localStorage.setItem('meloman-pass',PASS)}catch(x){}}DENIED=false;setJoined(true);STEP='';PMSG='';FRESH=1;setTimeout(()=>{FRESH=0},8000);hello();renderPhone();return}
   if(b.id==='phBack'){STEP='info';PMSG='';renderPhone();return}
   if(b.id==='phPhoto'){STEP='selfie';PMSG='';renderPhone();return}
-  if(d.dn){DANCE=d.dn;{const cur=WLIST.find(x=>x.id===WSONG),t=WLIST.find(x=>x.mv===DANCE);if(t)WSONG=t.id;else if(cur&&cur.mv)WSONG='';try{localStorage.setItem('meloman-welsong',WSONG)}catch(x){}}try{localStorage.setItem('meloman-dance',DANCE)}catch(x){}const pp=$('#phPass');if(pp)PASS=pp.value.trim();renderPhone();return}
+  if(d.dn!=null){DANCE=d.dn;{const cur=WLIST.find(x=>x.id===WSONG),t=DANCE&&WLIST.find(x=>x.mv===DANCE);if(t)WSONG=t.id;else if(cur&&cur.mv)WSONG='';try{localStorage.setItem('meloman-welsong',WSONG)}catch(x){}}try{localStorage.setItem('meloman-dance',DANCE)}catch(x){}const pp=$('#phPass');if(pp)PASS=pp.value.trim();renderPhone();return}
   if(b.id==='stNext1'){STEP='info';PMSG='';renderPhone();return}
   if(b.id==='stBack1'){const n=$('#phName');if(n)DRAFTN=n.value;STEP='selfie';PMSG='';renderPhone();return}
   if(d.sex){SEX=d.sex;try{localStorage.setItem('meloman-sex',SEX)}catch(x){}const n=$('#phName');if(n)DRAFTN=n.value;PMSG='';renderPhone();return}
@@ -1442,7 +1442,7 @@ function welNext(){const el=$('#welcome');const pid=WELQ.shift();if(!pid||!el){i
  const p=GS.players[pid];if(!p){welNext();return}const WPR=welPair(p),WS=WPR.ws;
  const conf=[...Array(46)].map(()=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${PK(['#ffd37a','#8fe3ff','#ff6b7f','#7dffb0','#c9a7ff','#fff'])};animation-delay:${(Math.random()*1.2).toFixed(2)}s;animation-duration:${(2.2+Math.random()*1.6).toFixed(2)}s;transform:rotate(${(Math.random()*360)|0}deg)"></i>`).join('');
  el.innerHTML=`<div class="conf">${conf}</div><div class="wcard"><div class="wtop">Встречайте!</div><div class="dbig">${dancer(pid).replace('<div class="dancer',`<div data-mv="${WPR.mv}" class="dancer`)}</div><div class="wname">${esc(p.name)}</div><div class="wsub">${PK(['уже на танцполе!',p.sx==='f'?'ворвалась в шоу!':'ворвался в шоу!','с нами в эту ночь!','присоединяется к вечеринке!',p.sx==='f'?'готова зажигать!':'готов зажигать!'])}</div><div class="wsong">${esc(welName(WS))}</div></div>`;
- el.hidden=false;el.style.height='';el.style.bottom='';{const R=el.getBoundingClientRect(),vis=innerHeight-Math.max(0,R.top);if(vis>320&&R.height>vis){el.style.bottom='auto';el.style.height=vis+'px'}const wn=el.querySelector('.wname');if(p.name.length>10)wn.style.fontSize=`min(${Math.max(3,8*10/p.name.length).toFixed(1)}vw,${Math.round(1100/p.name.length)}px)`;const H=el.clientHeight||700,db=el.querySelector('.dbig');if(db){let z=Math.max(1.2,Math.min(3.6,(H-Math.min(250,H*.36))/206));const cd=el.querySelector('.wcard');for(let i=0;i<4;i++){db.style.setProperty('--wz',z.toFixed(2));const ov=cd.offsetHeight-(H-28);if(ov<=0||z<=.9)break;z=Math.max(.9,z-ov/200)}db.style.setProperty('--wz',z.toFixed(2))}}WUSE[WS]=(WUSE[WS]||0)+1;welSound(WS).then(len=>{const ms=Math.max(4600,len*1000);WELT=setTimeout(()=>{el.hidden=true;el.innerHTML='';WELT=0;if(WELQ.length)setTimeout(welNext,250)},WELQ.length?5000:ms)});WELT=WELT||1}
+ el.hidden=false;el.style.height='';el.style.bottom='';{const R=el.getBoundingClientRect(),vis=innerHeight-Math.max(0,R.top);if(vis>320&&R.height>vis){el.style.bottom='auto';el.style.height=vis+'px'}const wn=el.querySelector('.wname');if(p.name.length>10)wn.style.fontSize=`min(${Math.max(3,8*10/p.name.length).toFixed(1)}vw,${Math.round(1100/p.name.length)}px)`;const H=el.clientHeight||700,db=el.querySelector('.dbig');if(db){let z=Math.max(1.2,Math.min(3.6,(H-Math.min(250,H*.36))/206));const cd=el.querySelector('.wcard');for(let i=0;i<4;i++){db.style.setProperty('--wz',z.toFixed(2));const ov=cd.offsetHeight-(H-28);if(ov<=0||z<=.9)break;z=Math.max(.9,z-ov/200)}db.style.setProperty('--wz',z.toFixed(2))}}WUSE[WS]=(WUSE[WS]||0)+1;try{localStorage.setItem('meloman-wuse',JSON.stringify(WUSE))}catch(e){}welSound(WS).then(len=>{const ms=Math.max(4600,len*1000);WELT=setTimeout(()=>{el.hidden=true;el.innerHTML='';WELT=0;if(WELQ.length)setTimeout(welNext,250)},WELQ.length?5000:ms)});WELT=WELT||1}
 let WELA=null;
 function duck(on){const v=(S.bgmVol??35)/100;if(BG.mode==='file'&&BG.el)BG.el.volume=on?v*.15:v;if(BG.mode==='synth'&&BG.gain&&AC)BG.gain.gain.setTargetAtTime(on?v*.1:v*.9,AC.currentTime,.3)}
 async function welSound(id){welStop();if(jin(id))return jinPlay(id);const w=S.wel.find(x=>x.id===id),u=w&&await urlA(welKey(id));if(!u)return jinPlay(PK(Object.keys(JIN)));
@@ -1460,7 +1460,7 @@ b1:{n:'🪩 Диско',bpm:122,mel:[76,null,76,79,81,null,79,76,77,null,77,81,8
 b2:{n:'🪗 Разгуляй',bpm:138,mel:[69,72,76,72,74,71,69,null,71,74,77,74,76,72,71,null,72,76,81,76,79,77,76,74,72,71,69,71,69,null,69,null],ch:[[57,60,64],[52,56,59],[53,57,60],[52,56,59]],w:'square',dr:'polka'},
 b3:{n:'🎮 8-бит',bpm:140,mel:[72,76,79,84,79,76,72,76,74,77,81,86,81,77,74,77,76,79,84,88,84,79,76,79,79,83,86,91,86,83,84,null],ch:[[60,64,67],[62,65,69],[60,64,67],[55,59,62]],w:'square',dr:'chip'},
 b4:{n:'👑 Королевский выход',bpm:104,mel:[67,null,67,67,72,null,null,null,72,null,74,null,76,null,null,72,76,null,77,null,79,null,null,null,77,76,74,null,72,null,null,null],ch:[[60,64,67],[65,69,72],[60,64,67],[55,59,62]],w:'sawtooth',dr:'march'}};
-const welKey=id=>id==='welcome'?'welcome':'wel-'+id,WUSE={};let WSY=null;
+const welKey=id=>id==='welcome'?'welcome':'wel-'+id,WUSE=(()=>{try{return JSON.parse(localStorage.getItem('meloman-wuse'))||{}}catch(e){return{}}})();let WSY=null;
 if(!Array.isArray(S.wel)){S.wel=[];if(!IS_PHONE)urlA('welcome').then(u=>{if(u&&!S.wel.some(x=>x.id==='welcome')){S.wel.unshift({id:'welcome',n:'Песня приветствия',st:+(S.welStart??53)||0,len:+(S.welLen??10)||10});save()}})}
 const WMISS=new Set();if(!IS_PHONE)S.wel.forEach(x=>urlA(welKey(x.id)).then(u=>{if(!u)WMISS.add(x.id)}));
 
@@ -1473,10 +1473,11 @@ const JINC={'cho-lonely':{...JIN.b1,n:'🎵 В ритме Lonely',bpm:96},'cho-t
 const jin=id=>JIN[id]||JINC[id];
 const choOf=n=>{n=String(n||'').normalize('NFC').toLowerCase().replace(/[ìíĩ]/g,'i');return Object.keys(CHO).find(k=>CHO[k].re.test(n))||''};
 /* which song and which dance for this guest */
+const anyDance=()=>PK(VIRAL.map(v=>v[0]).filter(k=>!(CHO[k]&&CHO[k].bpm)));
 function welPair(p){const mv=VIRAL.some(v=>v[0]===p.dn)?p.dn:'',ok=x=>!WMISS.has(x.id),own=S.wel.find(x=>x.id===p.ws&&ok(x));
- if(own)return{ws:own.id,mv:own.mv||mv||PK(VIRAL)[0]};if(JIN[p.ws])return{ws:p.ws,mv:mv||PK(VIRAL)[0]};
+ if(own)return{ws:own.id,mv:own.mv||mv||anyDance()};if(JIN[p.ws])return{ws:p.ws,mv:mv||anyDance()};
  if(CHO[mv]){const L=S.wel.filter(x=>x.mv===mv&&ok(x));if(L.length)return{ws:PK(L).id,mv};if(CHO[mv].bpm)return{ws:'cho-'+mv,mv}}
- const ws=welPick(''),x=S.wel.find(y=>y.id===ws);return{ws,mv:x&&x.mv||mv||PK(VIRAL)[0]}}
+ const ws=welPick(),x=S.wel.find(y=>y.id===ws);return{ws,mv:mv||x&&x.mv||anyDance()}}
 /* song recognition: compares the spectrum with a short print of the place where the dance starts */
 const FPA='0123456789abcdefghijklmnopqrstuvwxyz',FPN=4096,FPH=1024,FPR=44100;let FPW=null;
 function fpFrame(pcm,off){if(!FPW){FPW={h:new Float32Array(FPN),e:Array.from({length:25},(_,i)=>200*Math.pow(2,i/6)*FPN/FPR),c:new Float32Array(FPN/2),s:new Float32Array(FPN/2)};for(let i=0;i<FPN;i++)FPW.h[i]=.5-.5*Math.cos(TAU*i/FPN);for(let i=0;i<FPN/2;i++){FPW.c[i]=Math.cos(TAU*i/FPN);FPW.s[i]=-Math.sin(TAU*i/FPN)}}
@@ -1500,7 +1501,8 @@ async function choSet(x,mv){const f=await choScan(x.id);
  if(C.bpm&&r.ok){const w=60/C.bpm;let p=r.per;for(const k of[.5,2])if(Math.abs(Math.log(r.per*k/w))<Math.abs(Math.log(p/w)))p=r.per*k;x.per=Math.abs(p/w-1)<.015?w:p}return'near'}
 if(!IS_PHONE)setTimeout(async()=>{for(const x of S.wel){if(x.mv!=null)continue;const st=x.st,len=x.len,mv=choOf(x.n);if(mv&&!CHO[mv].fp){x.mv=mv;continue}const q=await choSet(x);if(q!=='ok'){x.st=st;x.len=len}}save();if($('#welBox')&&!$('#welBox').contains(document.activeElement))welUi()},2500);
 const welMenu=()=>[...S.wel.filter(x=>!WMISS.has(x.id)).map(x=>({id:x.id,n:'🎵 '+x.n,mv:x.mv||''})),...Object.entries(JIN).map(([id,j])=>({id,n:j.n}))];
-function welPick(ws){if(ws&&(JIN[ws]||S.wel.some(x=>x.id===ws&&!WMISS.has(ws))))return ws;const O=S.wel.map(x=>x.id).filter(i=>!WMISS.has(i)),Q=O.filter(i=>!(S.wel.find(x=>x.id===i)||{}).mv),L=Q.length?Q:O.length?O:Object.keys(JIN);const m=Math.min(...L.map(i=>WUSE[i]||0));return PK(L.filter(i=>(WUSE[i]||0)===m))}
+/* random song: all own songs in turn; with fewer than three own songs the built-in tunes join in. A new song starts level with the others */
+function welPick(){const O=S.wel.map(x=>x.id).filter(i=>!WMISS.has(i)),L=O.length<3?[...O,...Object.keys(JIN)]:O,K=L.filter(i=>WUSE[i]!=null),lo=K.length?Math.min(...K.map(i=>WUSE[i])):0;for(const i of L)if(WUSE[i]==null)WUSE[i]=Math.max(0,lo-1);const m=Math.min(...L.map(i=>WUSE[i])),C=L.filter(i=>WUSE[i]===m),D=C.filter(i=>i!==welPick.last);return welPick.last=PK(D.length?D:C)}
 const welName=id=>jin(id)?jin(id).n:'🎵 '+((S.wel.find(x=>x.id===id)||{}).n||'');
 function welStop(){if(WELA){try{WELA.pause()}catch(e){}clearInterval(WELA._t);WELA=null}if(WSY){clearTimeout(WSY.tm);const c=ac();try{WSY.g.gain.cancelScheduledValues(c.currentTime);WSY.g.gain.setTargetAtTime(0,c.currentTime,.05)}catch(e){}WSY=null}}
 function jinPlay(id){const j=jin(id),c=ac();if(!j||!c)return 4.6;const per=60/j.bpm,n=j.mel.length,len=n*per/2,t0=c.currentTime+.08,out=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=j.dr==='chip'?6000:3400;
@@ -1533,7 +1535,7 @@ if(!IS_PHONE){document.addEventListener('change',async e=>{const d=e.target.data
   if(d.wx){if(!d.sure){d.sure=1;b.textContent='Точно?';setTimeout(()=>{if(b.isConnected){delete d.sure;b.textContent='✕'}},3500);return}welStop();duck(false);S.wel=S.wel.filter(y=>y.id!==d.wx);save();const k=welKey(d.wx),D=await db();if(D)try{D.transaction('a','readwrite').objectStore('a').delete(k)}catch(x){}if(urls[k]){URL.revokeObjectURL(urls[k]);delete urls[k]}welUi()}})}
 /* phone: ask the host for the list before joining */
 let WLIST=[],WSONG='';if(IS_PHONE){try{WSONG=localStorage.getItem('meloman-welsong')||''}catch(e){}setInterval(()=>{if(PCON&&!JOINED)NET.send({t:'wl'})},4000);
- document.addEventListener('change',e=>{if(e.target.id==='welSel'){WSONG=e.target.value;const t=WLIST.find(x=>x.id===WSONG);if(t&&t.mv)DANCE=t.mv;try{localStorage.setItem('meloman-welsong',WSONG);localStorage.setItem('meloman-dance',DANCE)}catch(x){}if(t&&t.mv){const pp=$('#phPass');if(pp)PASS=pp.value.trim();renderPhone()}}})}
+ document.addEventListener('change',e=>{if(e.target.id==='welSel'){WSONG=e.target.value;const t=WLIST.find(x=>x.id===WSONG);if(t&&t.mv)DANCE=t.mv;else if(!t&&CHO[DANCE])DANCE='';try{localStorage.setItem('meloman-welsong',WSONG);localStorage.setItem('meloman-dance',DANCE)}catch(x){}if(!t||t.mv){const pp=$('#phPass');if(pp)PASS=pp.value.trim();renderPhone()}}})}
 const welSelHtml=()=>WLIST.length?`<label for="welSel">Песня для вашего выхода</label><select id="welSel"><option value="">🎲 Случайная</option>${WLIST.map(x=>`<option value="${esc(x.id)}"${x.id===WSONG?' selected':''}>${esc(x.n)}</option>`).join('')}</select>${(()=>{const t=WLIST.find(x=>x.id===WSONG);return t&&t.mv?'<p class="note">💡 У этой песни свой танец — они включатся вместе.</p>':''})()}`:'';
 
 /* background music */
