@@ -210,7 +210,7 @@ body.phone #phone{display:block}
 @keyframes wpop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 .wtop{font:clamp(26px,3.4vw,46px) 'Russo One',sans-serif;color:var(--mut)}
 .dbig{transform:scale(1.7);transform-origin:50% 100%;margin:172px 0 14px}.stage:fullscreen .dbig{transform:scale(2.1);margin-top:260px}
-.dbig .dname{display:none}
+.dbig .dname{display:none}.dbig,.stage:fullscreen .dbig{transform:none;zoom:var(--wz,1.7);margin:16px 0 0}.dbig .dancer{height:196px}
 .wname{font:clamp(48px,8vw,110px)/1 'Russo One',sans-serif;background:linear-gradient(180deg,#fff6d8,#ffd37a 55%,#e8a63c);-webkit-background-clip:text;background-clip:text;color:transparent}
 .wsub{font-size:clamp(20px,2.4vw,30px);color:var(--ice);margin-top:8px}
 .conf{position:absolute;inset:0;overflow:hidden;pointer-events:none}.conf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:cfall linear infinite}
@@ -301,6 +301,19 @@ img.stk{object-fit:contain!important;border-radius:0!important;background:none!i
 .leg .sh{position:absolute;left:0;top:31px;width:100%;height:36px;border-radius:8px;background:inherit;transform-origin:50% 5px}
 .leg .sh::after{content:'';position:absolute;bottom:-4px;left:-4px;width:24px;height:10px;border-radius:6px;background:#111}
 .fem .leg .sh::after{background:#c2185b;width:18px;left:-3px}
+/* --- realistic body --- */
+.bp{position:absolute;left:0;top:0;overflow:visible;display:block;pointer-events:none}
+.torso,.fem .torso{left:0;top:0;width:110px;height:134px;background:none;border-radius:0;clip-path:none;transform-origin:55px 50px;z-index:2}.mal .torso::after{display:none}
+.arm{width:16px;height:32px;top:49px;background:none;border-radius:0;filter:none;transform-origin:8px 6.5px;z-index:3}.arm.l{left:27px}.arm.r{left:67px}.fem .arm.l{left:31px}.fem .arm.r{left:63px}
+.arm .fa{left:0;top:26.5px;width:16px;height:32px;background:none;border-radius:0;transform-origin:8px 5px}.arm .fa::after,.leg .sh::after,.fem .leg .sh::after{display:none}
+.leg,.fem .leg{width:20px;height:42px;top:100px;background:none;border-radius:0;transform-origin:10px 4px;z-index:1}.leg.l,.fem .leg.l{left:36.5px}.leg.r,.fem .leg.r{left:53.5px}
+.leg .sh{left:0;top:38px;width:20px;height:42px;background:none;border-radius:0;transform-origin:10px 4px}
+.dancer .dhead,.dancer .dhead:has(img.stk){left:29px;top:-6px;width:52px;height:52px;border:0;border-radius:0;background:none;overflow:visible;transform-origin:50% 88%;z-index:4}
+.dhead>img.stk{position:relative;-webkit-mask-image:radial-gradient(ellipse 34% 43.5% at 50% 50%,#000 90%,transparent 99%);mask-image:radial-gradient(ellipse 34% 43.5% at 50% 50%,#000 90%,transparent 99%)}
+.dhead>img:not(.stk),.dhead>.av{position:relative;border-radius:50%}
+.shadow{position:absolute;left:18px;top:180px;width:74px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent)}
+.sit .shadow,.runner .shadow{display:none}.sit .leg{height:12px}.sit .leg>.bp{transform:scaleY(.32);transform-origin:0 4px}.sit .leg .sh{top:10px}
+.dgrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 14px}.dgrid button{min-height:44px;padding:8px 14px}.dgrid button.on{outline:3px solid var(--gold);background:rgba(255,211,122,.18)}
 @media(prefers-reduced-motion:reduce){.dancer,.dancer *,.conf i{animation:none!important}}
 @media(prefers-reduced-motion:reduce){#snow{display:none}}
 </style></head><body>
@@ -382,7 +395,7 @@ function qrSvg(t){try{return QRM.svg(t)}catch(e){return ''}}
 let NETST='wait',KICKARM=null;
 function hostNet(onMsg,onGone){let code;try{code=localStorage.getItem('meloman-code')}catch(e){}
  if(!code){code=Math.random().toString(36).slice(2,8);try{localStorage.setItem('meloman-code',code)}catch(e){}}
- const link=()=>location.origin+location.pathname+'?join='+code+'&v=12300839';
+ const link=()=>location.origin+location.pathname+'?join='+code+'&v=12301754';
  if(!JOIN)JOIN=link()+(window.Peer||!QS.get('local')?'':'&local=1');
  if(!window.Peer&&!QS.get('local')&&!hostNet.waited){hostNet.w=(hostNet.w||0)+1;if(hostNet.w<40){setTimeout(()=>hostNet(onMsg,onGone),200);return}}
  if(window.Peer&&!QS.get('local')){const conns=new Map();let tries=0;JOIN=link();NETST='wait';
@@ -424,7 +437,7 @@ function onMsg(cid,m){if(!m||typeof m!=='object')return;
   const sec=String(m.sec||'').slice(0,40);
   if(GS.players[id]){if(GS.players[id].sec&&GS.players[id].sec!==sec){NET.send(cid,{t:'deny',why:'taken'});return}}
   else if(S.pass&&String(m.pass||'').trim().toLowerCase()!==String(S.pass).trim().toLowerCase()){NET.send(cid,{t:'deny',why:'pass'});return}CID[cid]=id;
-  const isNew=!GS.players[id];const p=GS.players[id]||(GS.players[id]={pid:id,name,team:null});p.name=name;if(typeof m.ph==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.ph)&&m.ph.length<240000)p.ph=m.ph;else if(m.ph===null)delete p.ph;if(isNew)setTimeout(()=>welcome(id),50);if(!p.sec&&sec)p.sec=sec;p.av=Math.max(0,Math.min(AV.length-1,(+m.av)|0));p.seen=Date.now();p.sx=m.sx==='f'?'f':m.sx==='m'?'m':'';p.on=true;p.cid=cid;SENT[id]=new Set();changed();return}
+  const isNew=!GS.players[id],away=isNew?0:Date.now()-(GS.players[id].seen||0);const p=GS.players[id]||(GS.players[id]={pid:id,name,team:null});p.name=name;if(typeof m.ph==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.ph)&&m.ph.length<240000)p.ph=m.ph;else if(m.ph===null)delete p.ph;p.dn=VIRAL.some(v=>v[0]===m.dn)?m.dn:'';if(isNew||(m.fresh&&GS.ph==='lobby'&&away>20000))setTimeout(()=>welcome(id),50);if(!p.sec&&sec)p.sec=sec;p.av=Math.max(0,Math.min(AV.length-1,(+m.av)|0));p.seen=Date.now();p.sx=m.sx==='f'?'f':m.sx==='m'?'m':'';p.on=true;p.cid=cid;SENT[id]=new Set();changed();return}
  const pid=CID[cid],me=pid&&GS.players[pid];if(!me)return;me.seen=Date.now();if(!me.on||me.cid!==cid){me.on=true;me.cid=cid;changed()}
  switch(m.t){
   case 'hb':return;
@@ -679,12 +692,12 @@ async function wake(){try{if('wakeLock' in navigator&&!WL&&document.visibilitySt
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&V)wake()});try{PASS=localStorage.getItem('meloman-pass')||''}catch(e){}
 let AVSEL=-1;try{AVSEL=+(localStorage.getItem('meloman-av')??-1)}catch(e){}if(!(AVSEL>=0))AVSEL=Math.random()*17|0;
 let RAWSF=null;let SEX='';try{SEX=localStorage.getItem('meloman-sex')||''}catch(e){}
-let STEP='';let JOINED=false;try{JOINED=localStorage.getItem('meloman-joined')===CODE_IN}catch(e){}
+let STEP='';let JOINED=false,FRESH=0,DANCE='tinh',WASIN=false;try{DANCE=localStorage.getItem('meloman-dance')||'tinh';WASIN=localStorage.getItem('meloman-joined')===CODE_IN}catch(e){}
 const setJoined=v=>{JOINED=v;try{v?localStorage.setItem('meloman-joined',CODE_IN):localStorage.removeItem('meloman-joined')}catch(e){}};
 if(QS.get('local')&&QS.get('pid')&&QS.get('name'))JOINED=true;
 setInterval(()=>{if(IS_PHONE&&JOINED&&NAME&&PCON)try{NET.send({t:'hb'})}catch(e){}},3000);
 document.addEventListener('visibilitychange',()=>{if(IS_PHONE&&!document.hidden&&JOINED&&NAME&&PCON)try{NET.send({t:'hb'})}catch(e){}});
-const hello=()=>{if(NAME&&JOINED)NET.send({t:'hello',pid:PID,name:NAME,sx:SEX,av:AVSEL,pass:PASS,sec:SEC,ph:SELFIE||null})};
+const hello=()=>{if(NAME&&JOINED)NET.send({t:'hello',pid:PID,name:NAME,sx:SEX,dn:DANCE,fresh:FRESH,av:AVSEL,pass:PASS,sec:SEC,ph:SELFIE||null})};
 function micStart(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){PMSG='Этот браузер не распознаёт речь. Откройте ссылку в Chrome (Android) или Safari (iPhone).';renderPhone();return}
  REC_ON=true;const r=new R();r.lang='ru-RU';r.continuous=true;r.interimResults=true;
  r.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';t=t.trim();if(t){NET.send({t:'sr',txt:t});LAST=t;const h=$('#phHeard');if(h)h.textContent=t}};
@@ -695,7 +708,7 @@ const melRules=()=>{const P=(IS_PHONE&&V&&V.pts)||S.pts;return[['🧩','Карт
 let PEEK='';const PB=([c,l,k,a])=>`<button class="${k}" data-cmd="${c}"${a!=null?` data-a="${esc(a)}"`:''}>${esc(l)}</button>`;
 function renderPhone(){const B=$('#phBody');if(!B)return;const me=V&&V.players.find(p=>p.pid===PID),myT=me&&me.team&&V.teams.find(t=>t.id===me.team),adm=V&&V.admin===PID;
  const tn=id=>{const t=V.teams.find(x=>x.id===id);return t?t.name:'—'},pn=id=>{const p=V.players.find(x=>x.pid===id);return p?p.name:'Игрок'};
- $('#phHead').innerHTML=`${NAME?(SELFIE?`<img class="av${isStk(SELFIE)?' stk':''}" src="${SELFIE}" alt="">`:avSvg(AVSEL)):''}<b>${esc(NAME||'Гость')}</b>${V&&V.ph==='g'?` · <span class="gpt">${V.gp||0} очк.</span>`:V&&V.ps&&V.ps[PID]&&['lobby','menu','gend','final'].includes(V.ph)?` · ⭐${V.ps[PID]}`:''}${myT&&['pairs','rebus','singer','ready','sing','review','final'].includes(V.ph)?` · ${esc(myT.name)} · <span class="sc">${myT.score}</span>`:''}${adm?' · <span class="admb">★ ведущий</span>':''}<span class="conn${PCON?' on':''}">${PCON?'на связи':'подключаемся…'}</span>`;
+ $('#phHead').innerHTML=`${NAME?(SELFIE?`<img class="av${isStk(SELFIE)?' stk':''}" src="${SELFIE}" alt="">`:avSvg(AVSEL)):''}<b>${esc(NAME||'Гость')}</b>${V&&V.ph==='g'?` · <span class="gpt">${V.gp||0} очк.</span>`:V&&V.ps&&V.ps[PID]&&['lobby','menu','gend','final'].includes(V.ph)?` · ⭐${V.ps[PID]}`:''}${myT&&['pairs','rebus','singer','ready','sing','review','final'].includes(V.ph)?` · ${esc(myT.name)} · <span class="sc">${myT.score}</span>`:''}${adm?' · <span class="admb">★ ведущий</span>':''}<span class="conn${PCON?' on':''}">${PCON?(JOINED?'на связи':'ещё не в игре'):'подключаемся…'}</span>`;
  if(WAITING&&!me){B.innerHTML=`<h2>Стучимся в лобби…</h2><div class="bigicon">🚪</div><p>Ведущий скоро вас впустит. Не закрывайте страницу.</p>`;return}
  if(DENIED&&(DENY==='kicked'||DENY==='ban')){B.innerHTML=`<h2>${esc(PMSG)}</h2><p class="note">Если это ошибка — можно войти снова.</p><button class="gold big" id="phRejoin">Войти снова</button>`;return}
  if(CROP){cropScreen(B);return}
@@ -703,7 +716,7 @@ function renderPhone(){const B=$('#phBody');if(!B)return;const me=V&&V.players.f
   const dots=n=>`<div class="steps">${[1,2,3].map(k=>`<i class="${k<=n?'on':''}"></i>`).join('')}<span>Шаг ${n} из 3</span></div>`,msg=PMSG?`<p class="note">${esc(PMSG)}</p>`:'',passF=DENIED&&DENY==='pass'?`<label for="phPass">Пароль</label><input id="phPass" maxlength="20" autocomplete="off" value="${esc(PASS)}" placeholder="Пароль от ведущего">`:'';
   if(STEP==='selfie'){B.innerHTML=`${dots(1)}<h2>Сделайте селфи</h2><p class="note">Ваше лицо будет танцевать на большом экране</p><div class="sfbig">${SELFIE?`<img${isStk(SELFIE)?' class="stk"':''} src="${SELFIE}" alt="Ваше селфи">`:'<span>🤳</span>'}</div><label class="${SELFIE?'':'gold big '}filebtn">📸 ${SFBUSY?'Обрабатываем…':SELFIE?'Переснять':'Сделать селфи'}<input type="file" id="selfieIn" accept="image/*" capture="user" hidden></label>${SELFIE?'<button class="gold big" id="stNext1">Дальше ▶</button>':''}${msg}`;return}
   if(STEP==='info'){B.innerHTML=`${dots(2)}<h2>Как вас зовут?</h2><label for="phName">Имя</label><input id="phName" maxlength="20" autocomplete="nickname" value="${esc(DRAFTN??NAME)}" placeholder="Например, Маша"><label>Пол</label><div class="sexrow"><button class="sexb${SEX==='m'?' on':''}" data-sex="m">👨 Мужчина</button><button class="sexb${SEX==='f'?' on':''}" data-sex="f">👩 Женщина</button></div>${passF}<button class="gold big" id="phGo">Дальше ▶</button><button id="stBack1">← Назад к селфи</button>${msg}`;return}
-  B.innerHTML=`${dots(3)}<h2>Это ваш персонаж!</h2><div class="phdance">${dancerOf({pid:PID,ph:SELFIE,av:AVSEL,name:NAME,sx:SEX})}</div>${passF}<button class="ok big" id="phConfirm">🎉 Войти в игру</button><button id="phBack">← Изменить имя</button>${msg}`;return}
+  B.innerHTML=`${WASIN?'':dots(3)}<h2>${WASIN?'С возвращением, '+esc(NAME)+'!':'Это ваш персонаж!'}</h2><p class="note">${WASIN?'Вы ещё не в игре. Проверьте персонажа — и заходите.':'Выберите танец, с которым вы появитесь на экране.'}</p><div class="phdance">${dancerOf({pid:PID,ph:SELFIE,av:AVSEL,name:NAME,sx:SEX}).replace('<div class="dancer',`<div data-mv="${DANCE}" class="dancer`)}</div><div class="dgrid">${VIRAL.map(v=>`<button data-dn="${v[0]}" class="${DANCE===v[0]?'on':''}">${v[1]}</button>`).join('')}</div>${passF}<button class="ok big" id="phConfirm">🎉 Войти в игру</button><div class="grid2"><button id="phPhoto">📸 Другое фото</button><button id="phBack">✏️ Имя и пол</button></div>${msg}`;return}
  if(REC_ON&&!(V.song&&V.song.singer===PID&&['ready','sing'].includes(V.ph)))micStop();
  let h='';const ph=V.ph,rb=V.rb;
  const myD=`<div class="phdance sm">${dancerOf({pid:PID,ph:SELFIE,av:AVSEL,name:NAME,sx:SEX})}</div>`;
@@ -743,8 +756,10 @@ function renderPhone(){const B=$('#phBody');if(!B)return;const me=V&&V.players.f
 function phoneInit(){document.body.classList.add('phone');setInterval(()=>{if(PCON&&NAME&&!V&&!DENIED&&!WAITING)hello()},2000);if(QS.get('local'))window.__t={send:d=>NET.send(d)};
  phoneNet(m=>{if(m&&m.t==='dz'){dzRemote(m);return}if(m&&m.t==='wait'){WAITING=true;renderPhone();return}if(m&&m.t==='deny'){if(m.why==='pass'){setJoined(false);STEP='confirm'}WAITING=false;DENY=m.why||'pass';DENIED=true;PMSG={pass:PASS?'Неверный пароль — уточните у ведущего':'Для входа нужен пароль — спросите у ведущего',taken:'Этот игрок уже вошёл с другого телефона',kicked:'Ведущий убрал вас из игры',ban:'Вас удалили из игры'}[DENY]||'Вход закрыт';if(DENY==='kicked'){V=null}renderPhone();return}if(m&&m.t==='st'&&m.v){DENIED=false;WAITING=false;wake()}if(m&&m.t==='img'&&typeof m.id==='string'&&typeof m.d==='string'&&m.d.startsWith('data:image/')){IMGC[m.id]=m.d;renderPhone();return}if(m&&m.t==='st'&&m.v){V=m.v;if(RAWSF&&V.players&&V.players.some(p=>p.pid===PID)){NET.send({t:'arch',k:'selfie',d:RAWSF});RAWSF=null}GT_END=V.g&&V.g.tl?Date.now()+V.g.tl:0;const tnow=Date.now();LOCKS={};if(V.rb)for(const [k,ms] of Object.entries(V.rb.lock||{}))LOCKS[k]=tnow+ms;renderPhone()}},on=>{PCON=on;if(on)hello();renderPhone()});
  document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(b.id==='phConfirm'){const pp=$('#phPass');if(pp){PASS=pp.value.trim();try{localStorage.setItem('meloman-pass',PASS)}catch(x){}}DENIED=false;setJoined(true);STEP='';PMSG='';hello();renderPhone();return}
+  if(b.id==='phConfirm'){const pp=$('#phPass');if(pp){PASS=pp.value.trim();try{localStorage.setItem('meloman-pass',PASS)}catch(x){}}DENIED=false;setJoined(true);STEP='';PMSG='';FRESH=1;setTimeout(()=>{FRESH=0},8000);hello();renderPhone();return}
   if(b.id==='phBack'){STEP='info';PMSG='';renderPhone();return}
+  if(b.id==='phPhoto'){STEP='selfie';PMSG='';renderPhone();return}
+  if(d.dn){DANCE=d.dn;try{localStorage.setItem('meloman-dance',DANCE)}catch(x){}const pp=$('#phPass');if(pp)PASS=pp.value.trim();renderPhone();return}
   if(b.id==='stNext1'){STEP='info';PMSG='';renderPhone();return}
   if(b.id==='stBack1'){const n=$('#phName');if(n)DRAFTN=n.value;STEP='selfie';PMSG='';renderPhone();return}
   if(d.sex){SEX=d.sex;try{localStorage.setItem('meloman-sex',SEX)}catch(x){}const n=$('#phName');if(n)DRAFTN=n.value;PMSG='';renderPhone();return}
@@ -1378,8 +1393,43 @@ function gSubmit(kind){const v=V&&V.g;if(!v)return;
 const DCOL=['#e0244a','#2f7de1','#2e9e5b','#7a3fb0','#e0761f','#19b5c9','#d9415e','#b5852b'];
 const hsh=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 function headOf(p){return p&&p.ph?`<img${isStk(p.ph)?' class="stk"':''} src="${p.ph}" alt="">`:avSvg(p?p.av||0:0)}
-function dancerOf(p,lamp){const h=hsh(p.pid),c=DCOL[h%DCOL.length];
- return `<div class="dancer${lamp&&!p.on?' doff':''}${p.sx==='f'?' fem':p.sx==='m'?' mal':''}" data-pid="${esc(p.pid)}" style="--c:${c}"><div class="dfig"><div class="arm l"><i class="fa"></i></div><div class="arm r"><i class="fa"></i></div><div class="leg l"><i class="sh"></i></div><div class="leg r"><i class="sh"></i></div><div class="torso"></div><div class="dhead">${headOf(p)}</div></div><div class="dname">${lamp?`<i class="dlamp${p.on?' on':''}" title="${p.on?'На связи':'Не на связи'}"></i>`:''}${esc(p.name||'')}</div></div>`}
+/* ===== the character's body: human proportions, clothes with folds, skin tone taken from the selfie ===== */
+const BODYDEFS='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gLimb"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset=".28" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient><linearGradient id="gBody"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset=".3" stop-color="#fff" stop-opacity=".14"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient><linearGradient id="gDown" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient><pattern id="pSeq" width="3.4" height="3.4" patternUnits="userSpaceOnUse"><circle cx=".9" cy=".9" r=".75" fill="#fff" opacity=".5"/><circle cx="2.6" cy="2.6" r=".75" fill="#fff" opacity=".18"/></pattern><pattern id="pDen" width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><rect width=".6" height="1.6" fill="#fff" opacity=".1"/></pattern></defs></svg>';
+document.body.insertAdjacentHTML('beforeend',BODYDEFS);
+const SKCOL='var(--sk,#dfa988)',C1='var(--c)';
+const part=(w,h,inner)=>`<svg class="bp" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${inner}</svg>`;
+const bshape=(d,fill,sh,ex)=>`<path d="${d}" fill="${fill}"/>${ex?`<path d="${d}" fill="url(#${ex})"/>`:''}<path d="${d}" fill="url(#${sh||'gLimb'})"/>`;
+const ln=(d,o,w)=>`<path d="${d}" fill="none" stroke="#000" stroke-opacity="${o||.22}" stroke-width="${w||.9}" stroke-linecap="round"/>`;
+function outfit(p,h){const f=p.sx==='f',v=(h>>3)%2;
+ return f?(v?{top:C1,sleeve:SKCOL,fore:SKCOL,leg:'#4b4f72',shin:'#4b4f72',shoe:'#c23a63',kind:'top'}:{top:C1,sleeve:SKCOL,fore:SKCOL,leg:SKCOL,shin:SKCOL,shoe:'#b3123f',kind:'dress'})
+  :(v?{top:'#3b4567',sleeve:'#3b4567',fore:'#3b4567',leg:'#3b4567',shin:'#3b4567',shoe:'#141017',kind:'suit'}:{top:C1,sleeve:C1,fore:SKCOL,leg:'#34507a',shin:'#34507a',shoe:'#f1eee9',kind:'shirt'})}
+function bodyParts(p,h){const f=p.sx==='f',o=outfit(p,h),cuff=o.kind==='shirt'?`<path d="M2.6 1.5 L13.4 1.5 L13 6 L3 6Z" fill="${C1}"/>`+ln('M3 6 L13 6',.35,1):'',den=o.kind==='shirt'?'pDen':'';
+ const up=f?'M2.6 6 A5.4 5.6 0 0 1 13.4 6 L12.1 32 A4.1 4.1 0 0 1 3.9 32 Z':'M.8 6.6 A7.2 7.2 0 0 1 15.2 6.6 L13.4 32 A5.4 5.4 0 0 1 2.6 32 Z';
+ const fo=f?'M3.9 5 A4.1 4.1 0 0 1 12.1 5 Q12 14 10.7 26 L5.3 26 Q4 14 3.9 5Z':'M2.6 5 A5.4 5.4 0 0 1 13.4 5 Q13.4 14 11.4 26 L4.6 26 Q2.6 14 2.6 5Z';
+ const hand='M5.2 25 Q3.6 28 4 31.5 Q4.3 36.5 6.2 38 Q8.2 39 9.9 38 Q12 36 12 31 Q12.2 27.5 10.8 25Z';
+ const arm=s=>`<div class="arm ${s}">${part(16,38,bshape(up,o.sleeve)+(o.kind!=='dress'&&o.kind!=='top'?ln('M4 24 Q8 27 12 23',.2)+ln('M4 29 Q8 31 12.4 28',.2):''))}<i class="fa">${part(16,40,bshape(hand,SKCOL)+`<path d="${s==='l'?'M11.4 28 Q14.4 30 13 34 Q11.6 34 11 32Z':'M4.6 28 Q1.6 30 3 34 Q4.4 34 5 32Z'}" fill="${SKCOL}"/>`+ln('M6.6 33.5 V37.2 M8.2 33.6 V37.8 M9.8 33.4 V37.2',.28,.5)+bshape(fo,o.fore)+cuff+(o.kind==='suit'?'<path d="M4.5 23.6 L11.5 23.6 L11.3 26.4 L4.7 26.4Z" fill="#fff"/>'+ln('M4 12 Q8 15 12 11',.25):''))}</i></div>`;
+ const th=f?'M1.6 5 A8.4 8 0 0 1 18.4 5 Q18 26 14.8 43 A5 5 0 0 1 5.2 43 Q2 26 1.6 5Z':'M1.4 5 A8.6 8 0 0 1 18.6 5 Q18.4 26 15.8 43 A6 6 0 0 1 4.2 43 Q1.8 26 1.4 5Z';
+ const sn_=f?'M5.2 4 A4.8 4.8 0 0 1 14.8 4 Q16.2 15 12.8 38 L7.6 38 Q3.8 15 5.2 4Z':'M4.2 4 A5.8 5.8 0 0 1 15.8 4 Q16.4 18 14.8 39 L5.4 39 Q3.6 18 4.2 4Z';
+ const shoe=f?`<path d="M6.8 37 Q5.4 41 6.2 45.5 Q10 48 14 45.5 Q14.8 41 13.4 37 Q10 41 6.8 37Z" fill="${o.shoe}"/><path d="M8 43 Q10 41.6 11.6 43" stroke="#fff" stroke-opacity=".5" fill="none" stroke-width=".8"/>`:`<path d="M4.6 38 Q2 43 2.6 47 Q10 49.6 17.4 47 Q18 43 15.6 38Z" fill="${o.shoe}"/><path d="M2.6 46 Q10 48.8 17.4 46 L17.4 47.6 Q10 50 2.6 47.6Z" fill="#000" opacity=".45"/>`+ln('M7 41 H13 M7 43.2 H13',.3,.7);
+ const leg=s=>`<div class="leg ${s}">${part(20,50,bshape(th,o.leg,'',den)+(o.leg!==SKCOL?ln(s==='l'?'M13 12 Q15 9 18 8':'M7 12 Q5 9 2 8',.25)+ln('M6 42 Q10 44 14.4 41.5',.22):''))}<i class="sh">${part(20,50,shoe+bshape(sn_,o.shin,'',den)+(o.shin!==SKCOL?ln('M5 8 Q10 11 15 7.4',.2)+ln('M6 33 Q10 35.6 14.4 33',.24)+ln('M5.8 36 Q10 38.4 14.6 36',.2):`<ellipse cx="10" cy="4.5" rx="3" ry="2.4" fill="#fff" opacity=".12"/>`))}</i></div>`;
+ const neck=`<path d="M48.6 34 L48.6 47 Q55 54 61.4 47 L61.4 34Z" fill="${SKCOL}"/><path d="M48.6 38 L61.4 38 L61.4 46 Q55 50 48.6 46Z" fill="url(#gDown)"/>`;
+ let t;
+ if(f){const bare=`<path d="M48.6 45 Q45 49.6 38.6 51 Q36 53 37 60 L73 60 Q74 53 71.4 51 Q65 49.6 61.4 45Z" fill="${SKCOL}"/><path d="M49 53.6 Q52 54.6 54 56 M61 53.6 Q58 54.6 56 56" stroke="#000" stroke-opacity=".16" fill="none" stroke-width=".8"/>`;
+  const dr=o.kind==='dress',d=dr?'M42 50.6 Q43 57 49 59.6 Q55 61.6 61 59.6 Q67 57 68 50.6 L70.4 50.8 Q70 58 71 64 Q71 72 67 82 Q68 88 72.6 98 Q76 112 77 127 Q55 132 33 127 Q34 112 37.4 98 Q42 88 43 82 Q39 72 39 64 Q40 58 39.6 50.8Z':'M42 50.6 Q43 57 49 59 Q55 60.6 61 59 Q67 57 68 50.6 L70.4 50.8 Q70 58 71 64 Q71 72 67 83 L67.6 87 L42.4 87 L43 83 Q39 72 39 64 Q40 58 39.6 50.8Z';
+  t=neck+bare+(dr?'':bshape('M42.4 85 L67.6 85 Q71 92 73.4 104 Q73 112 64 112 L55 106 L46 112 Q37 112 36.6 104 Q39 92 42.4 85Z',o.leg,'gBody')+'<rect x="42.6" y="85" width="24.8" height="2.6" fill="#c9a24a"/>')+bshape(d,o.top,'gBody',dr?'pSeq':'')+ln('M43 67.6 Q48 71.4 54 68.4 M56 68.4 Q62 71.4 67 67.6',.24,1)+(dr?ln('M46 98 Q44 112 43 126 M56 96 Q57 112 57 129 M65 98 Q67 112 68 126',.16,1):ln('M46 80 Q50 82 54 80.6 M57 81 Q62 82 65 80',.2))}
+ else{const bod='M47.6 45 Q43 49.6 35 51 Q29.6 53 31.4 63 Q34.6 74 37.4 86 L37.8 106 L72.2 106 L72.6 86 Q75.4 74 78.6 63 Q80.4 53 75 51 Q67 49.6 62.4 45 Q55 52 47.6 45Z',hip='M38.4 100 L71.6 100 L73 112 Q66 116 56.6 111 L55 107 L53.4 111 Q44 116 37 112Z';
+  t=bshape(hip,o.leg,'gBody',den)+neck+(o.kind==='suit'?`<path d="M47.6 45 Q55 54 62.4 45 L66 60 L57 88 L53 88 L44 60Z" fill="#f6f3ee"/><path d="M53.6 51.5 L56.4 51.5 L57.8 55 L56.6 56 L58.4 78 L55 83 L51.6 78 L53.4 56 L52.2 55Z" fill="${C1}"/>`+bshape('M47.6 45 Q43 49.6 35 51 Q29.6 53 31.4 63 Q34.6 74 37.4 86 L36.6 110 Q46 113 54 110 L54.4 86 L46 62 Z',o.top,'gBody')+bshape('M62.4 45 Q67 49.6 75 51 Q80.4 53 78.6 63 Q75.4 74 72.6 86 L73.4 110 Q64 113 56 110 L55.6 86 L64 62 Z',o.top,'gBody')+'<path d="M47.4 45.4 L42.6 58 L47 60 L45.4 63 L54.4 86 M62.6 45.4 L67.4 58 L63 60 L64.6 63 L55.6 86" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1"/><circle cx="55" cy="90" r="1.1" fill="#0c0c12"/><circle cx="55" cy="97" r="1.1" fill="#0c0c12"/><path d="M66 68 L72 66.6 L71.4 70 L67 70.6Z" fill="#fff" opacity=".85"/>'
+   :bshape(bod,o.top,'gBody')+`<path d="M47.6 45 L44.8 50.6 L52.6 57 L55 51.6 L57.4 57 L65.2 50.6 L62.4 45 Q55 52 47.6 45Z" fill="${C1}"/><path d="M47.6 45 L44.8 50.6 L52.6 57 L55 51.6 L57.4 57 L65.2 50.6 L62.4 45" fill="#fff" fill-opacity=".16" stroke="#000" stroke-opacity=".28" stroke-width=".8"/>`+ln('M55 53 V104',.26,.8)+[60,68,76,84,92].map(y=>`<circle cx="55" cy="${y}" r=".9" fill="#fff" opacity=".85"/>`).join('')+ln('M36 66 Q42 70 47 67 M74 66 Q68 70 63 67',.18)+ln('M39 88 Q45 92 51 89 M71 90 Q66 94 60 91',.2)+'<rect x="37.6" y="103" width="34.8" height="3.6" fill="#3a2417"/><rect x="52.4" y="102.6" width="5.2" height="4.4" rx="1" fill="#d8b65a"/>')}
+ const head=`<div class="dhead">${part(52,52,`<g fill="${SKCOL}"><ellipse cx="8.6" cy="27" rx="3" ry="5"/><ellipse cx="43.4" cy="27" rx="3" ry="5"/></g><ellipse cx="26" cy="26" rx="17.4" ry="22.2" fill="${SKCOL}"/>`)}${headOf(p)}</div>`;
+ return `<div class="shadow"></div><div class="dfig">${leg('l')}${leg('r')}<div class="torso">${part(110,134,t)}</div>${arm('l')}${arm('r')}${head}</div>`}
+/* skin tone: average of the cheeks and nose area of the selfie */
+const SKTONE=new Map();function skinOf(ph){if(typeof ph!=='string'||!ph)return'';const k=ph.length+ph.slice(-60);if(SKTONE.has(k))return SKTONE.get(k);SKTONE.set(k,'');const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d');x.drawImage(im,0,0,40,40);const px=[];for(const [a,b] of [[13,20],[23,20],[17,19]]){const d=x.getImageData(a,b,5,6).data;for(let i=0;i<d.length;i+=4)if(d[i+3]>200)px.push([d[i],d[i+1],d[i+2]])}
+  px.sort((p,q)=>p[0]+p[1]+p[2]-q[0]-q[1]-q[2]);const m=px.slice(px.length*.35|0,px.length*.8|0);if(!m.length)return;let [r,g,b]=[0,1,2].map(i=>m.reduce((s,v)=>s+v[i],0)/m.length);
+  /* only believable skin colours: warm, neither black nor blown out */
+  if(!(r>=g&&g>=b*.9&&r-b>8&&r>55))return;const L=(r+g+b)/3,t=Math.max(70,Math.min(205,L)),q=t/L;const col='rgb('+[r,g,b].map(v=>Math.round(Math.min(250,v*q))).join(',')+')';SKTONE.set(k,col);document.querySelectorAll('.dancer[data-sk="'+hsh(k)+'"]').forEach(e=>e.style.setProperty('--sk',col))}catch(e){}};im.src=ph;return''}
+const skAttr=ph=>{const s=skinOf(ph);return{a:ph?` data-sk="${hsh(ph.length+ph.slice(-60))}"`:'',s:s?`;--sk:${s}`:''}};
+function dancerOf(p,lamp){const h=hsh(p.pid),c=DCOL[h%DCOL.length],K=skAttr(p.ph);
+ return `<div class="dancer${lamp&&!p.on?' doff':''}${p.sx==='f'?' fem':p.sx==='m'?' mal':''}" data-pid="${esc(p.pid)}"${K.a} style="--c:${c}${K.s}">${bodyParts(p,h)}<div class="dname">${lamp?`<i class="dlamp${p.on?' on':''}" title="${p.on?'На связи':'Не на связи'}"></i>`:''}${esc(p.name||'')}</div></div>`}
 function dancer(pid,lamp){const p=GS.players[pid];return p?dancerOf(p,lamp):''}
 
 /* welcome queue */
@@ -1388,8 +1438,8 @@ function welcome(pid){if(IS_PHONE)return;WELQ.push(pid);if(!WELT)welNext()}
 function welNext(){const el=$('#welcome');const pid=WELQ.shift();if(!pid||!el){if(el){el.hidden=true;el.innerHTML=''}WELT=0;return}
  const p=GS.players[pid];if(!p){welNext();return}
  const conf=[...Array(46)].map(()=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${PK(['#ffd37a','#8fe3ff','#ff6b7f','#7dffb0','#c9a7ff','#fff'])};animation-delay:${(Math.random()*1.2).toFixed(2)}s;animation-duration:${(2.2+Math.random()*1.6).toFixed(2)}s;transform:rotate(${(Math.random()*360)|0}deg)"></i>`).join('');
- el.innerHTML=`<div class="conf">${conf}</div><div class="wcard"><div class="wtop">Встречайте!</div><div class="dbig">${dancer(pid)}</div><div class="wname">${esc(p.name)}</div><div class="wsub">${PK(['уже на танцполе!','ворвался в шоу!','с нами в эту ночь!','присоединяется к вечеринке!','готов зажигать!'])}</div></div>`;
- el.hidden=false;welSound().then(len=>{const ms=Math.max(4600,len*1000);WELT=setTimeout(()=>{el.hidden=true;el.innerHTML='';WELT=0;if(WELQ.length)setTimeout(welNext,250)},WELQ.length?5000:ms)});WELT=WELT||1}
+ el.innerHTML=`<div class="conf">${conf}</div><div class="wcard"><div class="wtop">Встречайте!</div><div class="dbig">${dancer(pid).replace('<div class="dancer',`<div data-mv="${VIRAL.some(v=>v[0]===p.dn)?p.dn:PK(VIRAL)[0]}" class="dancer`)}</div><div class="wname">${esc(p.name)}</div><div class="wsub">${PK(['уже на танцполе!',p.sx==='f'?'ворвалась в шоу!':'ворвался в шоу!','с нами в эту ночь!','присоединяется к вечеринке!',p.sx==='f'?'готова зажигать!':'готов зажигать!'])}</div></div>`;
+ el.hidden=false;{const H=el.clientHeight||700,db=el.querySelector('.dbig');if(db)db.style.setProperty('--wz',Math.max(1.2,Math.min(3.6,(H-Math.min(250,H*.36))/206)).toFixed(2))}welSound().then(len=>{const ms=Math.max(4600,len*1000);WELT=setTimeout(()=>{el.hidden=true;el.innerHTML='';WELT=0;if(WELQ.length)setTimeout(welNext,250)},WELQ.length?5000:ms)});WELT=WELT||1}
 let WELA=null;
 function duck(on){const v=(S.bgmVol??35)/100;if(BG.mode==='file'&&BG.el)BG.el.volume=on?v*.15:v;if(BG.mode==='synth'&&BG.gain&&AC)BG.gain.gain.setTargetAtTime(on?v*.1:v*.9,AC.currentTime,.3)}
 async function welSound(force){const u=await urlA('welcome');if(!u){fanfare();return 4.6}
@@ -1434,7 +1484,7 @@ function cropMake(){const N=256,c=document.createElement('canvas');c.width=c.hei
  x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=6;x.shadowOffsetY=2;x.fillStyle='#fff';x.beginPath();x.ellipse(N/2,N/2,OV.bx*N,OV.by*N,0,0,7);x.fill();x.restore();
  cropDraw(x,N,true);let d=c.toDataURL('image/webp',.86);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/png');return d}
 function cropDone(){const d=cropMake();CROP=null;if(typeof STEP!=='undefined'&&STEP==='selfie')STEP='info';SELFIE=d;try{localStorage.setItem('meloman-selfie',SELFIE)}catch(e){}renderPhone();const n=$('#phName');if(n&&DRAFTN!=null)n.value=DRAFTN;DRAFTN=null;if(JOINED&&V&&NAME)hello()}
-function cropScreen(B){B.innerHTML=`<h2>Подгоните лицо в овал</h2><p class="note">Двигайте фото пальцем, размер — ползунком или двумя пальцами</p><div class="cropbox"><canvas id="cropCv" width="560" height="560"></canvas><svg viewBox="0 0 100 100" aria-hidden="true"><defs><mask id="cmk"><rect width="100" height="100" fill="#fff"/><ellipse cx="50" cy="50" rx="${OV.rx*100}" ry="${OV.ry*100}" fill="#000"/></mask></defs><rect width="100" height="100" fill="rgba(20,6,14,.62)" mask="url(#cmk)"/><ellipse cx="50" cy="50" rx="${(OV.rx+OV.bx)*50}" ry="${(OV.ry+OV.by)*50}" fill="none" stroke="#fff" stroke-width="${(OV.bx-OV.rx)*100}"/></svg></div><label for="cropZ">Размер</label><input type="range" id="cropZ" min="1" max="3.5" step="0.01" value="${CROP.z}"><button class="ok big" id="cropOk">✅ Готово</button><label class="gold filebtn">📸 Переснять<input type="file" id="selfieIn" accept="image/*" capture="user" hidden></label><button id="cropNo">Отмена</button>`;
+function cropScreen(B){B.innerHTML=`<h2>Подгоните голову в овал</h2><p class="note">Чтобы поместились и подбородок, и волосы: так персонаж похож на вас больше. Двигайте фото пальцем, размер — ползунком или двумя пальцами.</p><div class="cropbox"><canvas id="cropCv" width="560" height="560"></canvas><svg viewBox="0 0 100 100" aria-hidden="true"><defs><mask id="cmk"><rect width="100" height="100" fill="#fff"/><ellipse cx="50" cy="50" rx="${OV.rx*100}" ry="${OV.ry*100}" fill="#000"/></mask></defs><rect width="100" height="100" fill="rgba(20,6,14,.62)" mask="url(#cmk)"/><ellipse cx="50" cy="50" rx="${(OV.rx+OV.bx)*50}" ry="${(OV.ry+OV.by)*50}" fill="none" stroke="#fff" stroke-width="${(OV.bx-OV.rx)*100}"/></svg></div><label for="cropZ">Размер</label><input type="range" id="cropZ" min="1" max="3.5" step="0.01" value="${CROP.z}"><button class="ok big" id="cropOk">✅ Готово</button><label class="gold filebtn">📸 Переснять<input type="file" id="selfieIn" accept="image/*" capture="user" hidden></label><button id="cropNo">Отмена</button>`;
  cropPaint();const cv=$('#cropCv'),pts=new Map();let base=null;
  const snap=()=>{const a=[...pts.values()];base={x:CROP.x,y:CROP.y,z:CROP.z,a:a.map(p=>({...p})),d:a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0}};
  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});snap()});
@@ -1482,7 +1532,7 @@ function dzMove(pid,b){let s=DZ.st.get(pid);const off=(hsh(pid)%8)*2;
 function dzRemote(m){if(typeof m.b!=='number'||!(m.per>.2&&m.per<2))return;DZ.rem={b0:m.b,t0:performance.now()/1000,per:m.per,E:+m.E||0,mv:MOVES[m.mv]?m.mv:null,lite:!!m.lite}}
 setInterval(()=>{if(IS_PHONE||typeof GS==='undefined'||!GS.players)return;const ck=dzClock();for(const p of Object.values(GS.players)){if(!p.on||!p.cid)continue;try{NET.send(p.cid,{t:'dz',b:ck.b,per:ck.per,E:ck.E,lite:ck.lite?1:0,mv:dzMove(p.pid,ck.b)})}catch(e){}}},1000);
 /* poses: left-side angles, mirrored for the right. a = upper arm raised outward (0 down, 90 sideways, 180 up), e = forearm bend, l = thigh outward, k = shin, y/x/r = body, hr = head tilt */
-const P0={y:0,x:0,r:0,hr:0,aL:8,eL:-10,aR:8,eR:-10,lL:2,kL:0,lR:2,kR:0};
+const P0={h:0,y:0,x:0,r:0,hr:0,aL:8,eL:-10,aR:8,eR:-10,lL:2,kL:0,lR:2,kR:0};
 const TAU=Math.PI*2,sn=Math.sin,cs=Math.cos,fr=v=>v-Math.floor(v),dip=b=>Math.pow(.5+.5*cs(TAU*b),2);
 const MOVES={
  sway:b=>({y:1*dip(b),x:2*sn(Math.PI*b),r:1.5*sn(Math.PI*b),hr:-4*sn(Math.PI*b),aL:9+3*sn(Math.PI*b),eL:-18,aR:9-3*sn(Math.PI*b),eR:-18,lL:2,kL:-2*dip(b),lR:2,kR:-2*dip(b)}),
@@ -1500,25 +1550,44 @@ const MOVES={
  snake:b=>({y:3*dip(b),x:4*sn(Math.PI*b),r:0,hr:6*sn(Math.PI*b),aL:95+25*sn(TAU*b),eL:40*sn(TAU*b-1.2),aR:95+25*sn(TAU*b+Math.PI),eR:40*sn(TAU*b+Math.PI-1.2),lL:5,kL:-4*dip(b),lR:5,kR:-4*dip(b)}),
  seat:(b,s)=>{const q=sn(Math.PI*b);return{y:2*dip(b),x:0,r:4*s+2*q,hr:8*s+4*q,aL:s>0?25+10*dip(b):70+20*dip(b),eL:s>0?-60:-100,aR:s>0?70+20*dip(b):25+10*dip(b),eR:s>0?-100:-60,lL:6,kL:14*sn(TAU*b),lR:6,kR:-14*sn(TAU*b)}},
  clap:b=>{const c=Math.pow(.5+.5*cs(TAU*b),3);return{y:5*dip(b),x:0,r:0,hr:6*sn(Math.PI*b),aL:140+10*c,eL:30+75*c,aR:140+10*c,eR:30+75*c,lL:6,kL:-8*dip(b),lR:6,kR:-8*dip(b)}}};
+const mod=(b,n)=>((b%n)+n)%n;
+/* See Tinh style: side steps with double hip bounce, heart over the head, arms swinging from side to side */
+MOVES.tinh=b=>{const i=mod(b,16),s=mod(b,4)<2?1:-1,q=Math.abs(sn(TAU*b)),w=sn(Math.PI*b/2);
+ if(i<8)return{y:3+4*dip(b),x:5*s,h:7*s+2*sn(TAU*b),r:2*s,hr:-7*s,aL:48,eL:96+24*q,aR:48,eR:96+24*q,lL:s>0?4:12,kL:s>0?0:-16,lR:s>0?12:4,kR:s>0?-16:0};
+ if(i<12)return{y:3*dip(b),x:3*w,h:6*sn(Math.PI*b),r:0,hr:9*sn(Math.PI*b),aL:136,eL:80,aR:136,eR:80,lL:7,kL:-6*dip(b),lR:7,kR:-6*dip(b)};
+ return{y:3*dip(b),x:5*sn(Math.PI*b),h:8*sn(Math.PI*b),r:4*sn(Math.PI*b),hr:-6*sn(Math.PI*b),aL:150-34*sn(Math.PI*b),eL:12,aR:150+34*sn(Math.PI*b),eR:12,lL:7,kL:-4,lR:7,kR:-4}};
+/* gorilla style: big heavy arm swings, then fist on fist */
+MOVES.gorilla=b=>{const i=mod(b,4),s=sn(Math.PI*b),hit=dip(b*2);
+ if(i<2)return{y:9+4*dip(b),x:6*s,h:5*s,r:6*s,hr:-6*s,aL:62+52*s,eL:-24,aR:62-52*s,eR:-24,lL:17,kL:-26,lR:17,kR:-26};
+ return{y:10+4*hit,x:0,h:0,r:0,hr:3*s,aL:36,eL:-118,aR:44+26*(1-hit),eR:-128-14*(1-hit),lL:17,kL:-26,lR:17,kR:-26}};
+/* APT style: bounce, claps in front of the chest, then a finger up to the beat */
+MOVES.apt=b=>{const i=mod(b,8),c=Math.pow(.5+.5*cs(TAU*b),2),s=sn(Math.PI*b);
+ if(i<4)return{y:6*dip(b),x:4*s,h:5*s,r:0,hr:7*s,aL:58-22*c,eL:-70-44*c,aR:58-22*c,eR:-70-44*c,lL:7,kL:-9*dip(b),lR:7,kR:-9*dip(b)};
+ return{y:6*dip(b),x:4*s,h:6*s,r:-3*s,hr:6*s,aL:50,eL:-88,aR:138+16*c,eR:20-20*c,lL:7,kL:-9*dip(b),lR:7,kR:-9*dip(b)}};
+/* budots style: low stance, knees open and close, loose arms */
+MOVES.budots=b=>{const s=sn(TAU*b),q=.5+.5*cs(TAU*b);return{y:15+3*q,x:3*sn(Math.PI*b),h:6*s,r:3*sn(Math.PI*b),hr:-8*s,aL:44+26*s,eL:-62-18*s,aR:44-26*s,eR:-62+18*s,lL:16+16*q,kL:-30-20*q,lR:16+16*q,kR:-30-20*q}};
+/* 6-7 style: open palms going up and down in turn */
+MOVES.six=b=>{const s=sn(Math.PI*b);return{y:3*dip(b),x:2*s,h:4*s,r:0,hr:6*s,aL:26+8*s,eL:64+30*s,aR:26-8*s,eR:64-30*s,lL:6,kL:-5*dip(b),lR:6,kR:-5*dip(b)}};
+const VIRAL=[['tinh','💜 See Tình'],['gorilla','🦍 Горилла'],['apt','👏 APT.'],['budots','🕺 Будотс'],['six','🤲 6–7']];
 MOVES.run=()=>{const b=performance.now()/360,q=sn(TAU*b);return{y:-5*Math.abs(sn(TAU*b)),x:0,r:5,hr:-3,aL:10+55*q,eL:-70,aR:10-55*q,eR:-70,lL:10+32*q,kL:-22-22*q,lR:10-32*q,kR:-22+22*q}};
 const MVN=Object.keys(MOVES).filter(k=>!['sway','seat','run'].includes(k));
 function dzPick(pid,cur){const used={};for(const s of DZ.st.values())used[s.mv]=(used[s.mv]||0)+1;const c=MVN.filter(k=>k!==cur).sort((p,q)=>(used[p]||0)-(used[q]||0)+(Math.random()-.5)*1.2);return c[0]}
-function dzParts(el){let p=DZ.parts.get(el);if(!p){const q=s=>el.querySelector(s);p={fig:q('.dfig'),h:q('.dhead'),aL:q('.arm.l'),aR:q('.arm.r'),eL:q('.arm.l .fa'),eR:q('.arm.r .fa'),lL:q('.leg.l'),lR:q('.leg.r'),kL:q('.leg.l .sh'),kR:q('.leg.r .sh')};if(!p.fig)return null;DZ.parts.set(el,p)}return p}
+function dzParts(el){let p=DZ.parts.get(el);if(!p){const q=s=>el.querySelector(s);p={fig:q('.dfig'),h:q('.dhead'),t:q('.torso'),aL:q('.arm.l'),aR:q('.arm.r'),eL:q('.arm.l .fa'),eR:q('.arm.r .fa'),lL:q('.leg.l'),lR:q('.leg.r'),kL:q('.leg.l .sh'),kR:q('.leg.r .sh')};if(!p.fig)return null;DZ.parts.set(el,p)}return p}
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 function dzFrame(){requestAnimationFrame(dzFrame);if(window.__dzOff)return;const els=document.getElementsByClassName('dancer');if(!els.length)return;
  const now=performance.now(),dt=Math.min(.1,(now-(DZ.last||now))/1000);DZ.last=now;const ck=dzClock(),b=ck.b,E0=window.__dzE??(RM.matches?.15:ck.E);DZ.E=(DZ.E??E0)+(E0-(DZ.E??E0))*Math.min(1,dt*(E0>(DZ.E??0)?4:1.5));const E=DZ.E;DZ.calm=DZ.calm?E<.3:E<.18;const lite=DZ.calm&&ck.lite&&!window.__dzE,calm=DZ.calm&&!lite,k=lite?.22:.35+.65*Math.min(1,E);
  for(const el of els){const pid=el.dataset.pid||'x',pt=dzParts(el);if(!pt)continue;const mv=dzMove(pid,b);
-  const fm=el.dataset.mv,bb=(window.__dzb??b)+(fm?0:(hsh(pid)%3)*.02),sit=el.classList.contains('sit'),tg=sit?MOVES.seat(bb,el.classList.contains('sl')?1:-1):MOVES[fm||(calm||el.classList.contains('doff')?'sway':mv)](bb),cur=DZ.pose.get(el)||{...P0},f=Math.min(1,dt*(fm?18:calm?2.2:lite?5:16));
+  const fm=MOVES[el.dataset.mv]?el.dataset.mv:'',bb=(window.__dzb??b)+(fm?0:(hsh(pid)%3)*.02),sit=el.classList.contains('sit'),tg=sit?MOVES.seat(bb,el.classList.contains('sl')?1:-1):MOVES[fm||(calm||el.classList.contains('doff')?'sway':mv)](bb),cur=DZ.pose.get(el)||{...P0},_=tg.h==null&&(tg.h=(tg.x||0)*.8),f=Math.min(1,dt*(fm?18:calm?2.2:lite?5:16));
   for(const key in P0){const t=P0[key]+((tg[key]??P0[key])-P0[key])*(fm?1:k);let c=cur[key];if(key==='aR'||key==='aL'){let d=t-c;d=((d+540)%360)-180;c+=d*f}else c+=(t-c)*f;cur[key]=c}
-  DZ.pose.set(el,cur);
+  DZ.pose.set(el,cur);const hp=sit?0:cur.h,kn=sit?1:Math.max(.6,1-Math.max(0,cur.y)/86);
   pt.fig.style.transform=`translate(${cur.x.toFixed(1)}px,${cur.y.toFixed(1)}px) rotate(${cur.r.toFixed(1)}deg)`;
   pt.h.style.transform=`rotate(${cur.hr.toFixed(1)}deg)`;
   pt.aL.style.transform=`rotate(${cur.aL.toFixed(1)}deg)`;pt.aR.style.transform=`rotate(${(-cur.aR).toFixed(1)}deg)`;
   pt.eL.style.transform=`rotate(${cur.eL.toFixed(1)}deg)`;pt.eR.style.transform=`rotate(${(-cur.eR).toFixed(1)}deg)`;
-  pt.lL.style.transform=`rotate(${cur.lL.toFixed(1)}deg)`;pt.lR.style.transform=`rotate(${(-cur.lR).toFixed(1)}deg)`;
+  pt.t.style.transform=`skewX(${(hp*1.05).toFixed(1)}deg)`;pt.lL.style.transform=`translateX(${hp.toFixed(1)}px) rotate(${(cur.lL+hp*.68).toFixed(1)}deg) scaleY(${kn.toFixed(3)})`;pt.lR.style.transform=`translateX(${hp.toFixed(1)}px) rotate(${(-cur.lR+hp*.68).toFixed(1)}deg) scaleY(${kn.toFixed(3)})`;
   pt.kL.style.transform=`rotate(${cur.kL.toFixed(1)}deg)`;pt.kR.style.transform=`rotate(${(-cur.kR).toFixed(1)}deg)`}}
 requestAnimationFrame(dzFrame);
-if(new URLSearchParams(location.search).has('dancetest'))setTimeout(()=>{window.__dzA=dzAnalyze;window.__dzC=()=>({...dzClock(),Es:DZ.E,calm:DZ.calm});window.__dzW=u=>{WELA=new Audio(u);return WELA};document.body.innerHTML='<div class="floor" id="dt" style="gap:30px 30px;padding:40px"></div>';const d=document.getElementById('dt');['sway',...MVN].forEach((m,i)=>{d.insertAdjacentHTML('beforeend',dancerOf({pid:'t'+i,name:m,sx:i%2?'f':'m',av:i%17}));d.lastChild.dataset.mv=m})},300);
+if(new URLSearchParams(location.search).has('dancetest'))setTimeout(()=>{window.__dzA=dzAnalyze;window.__dzC=()=>({...dzClock(),Es:DZ.E,calm:DZ.calm});window.__dzW=u=>{WELA=new Audio(u);return WELA};document.body.innerHTML='<div class="floor" id="dt" style="gap:30px 30px;padding:40px"></div>'+BODYDEFS;const d=document.getElementById('dt');['sway',...MVN].forEach((m,i)=>{d.insertAdjacentHTML('beforeend',dancerOf({pid:'t'+i,name:m,sx:i%2?'f':'m',av:i%17,ph:SELFIE||null}));d.lastChild.dataset.mv=m})},300);
 
 /* make the dance floor fill the free space at the bottom of the TV */
 function fitFloor(){if(IS_PHONE)return;const fl=document.querySelector('#scr .floor');if(!fl||!fl.offsetParent)return;const n=fl.children.length;if(!n)return;
