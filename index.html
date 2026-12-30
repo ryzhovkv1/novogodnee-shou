@@ -316,7 +316,7 @@ img.stk{object-fit:contain!important;border-radius:0!important;background:none!i
 .dhead>img:not(.stk),.dhead>.av{position:relative;border-radius:50%}
 .shadow{position:absolute;left:18px;top:180px;width:74px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent)}
 .sit .shadow,.runner .shadow{display:none}.sit .leg{height:12px}.sit .leg>.bp{transform:scaleY(.32);transform-origin:0 4px}.sit .leg .sh{top:10px}
-.dgrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 14px}.dgrid button{min-height:44px;padding:8px 14px}.dgrid button.on{outline:3px solid var(--gold);background:rgba(255,211,122,.18)}
+
 @media(prefers-reduced-motion:reduce){.dancer,.dancer *,.conf i{animation:none!important}}
 @media(prefers-reduced-motion:reduce){#snow{display:none}}
 </style></head><body>
@@ -398,7 +398,7 @@ function qrSvg(t){try{return QRM.svg(t)}catch(e){return ''}}
 let NETST='wait',KICKARM=null;
 function hostNet(onMsg,onGone){let code;try{code=localStorage.getItem('meloman-code')}catch(e){}
  if(!code){code=Math.random().toString(36).slice(2,8);try{localStorage.setItem('meloman-code',code)}catch(e){}}
- const link=()=>location.origin+location.pathname+'?join='+code+'&v=12301921';
+ const link=()=>location.origin+location.pathname+'?join='+code+'&v=12302046';
  if(!JOIN)JOIN=link()+(window.Peer||!QS.get('local')?'':'&local=1');
  if(!window.Peer&&!QS.get('local')&&!hostNet.waited){hostNet.w=(hostNet.w||0)+1;if(hostNet.w<40){setTimeout(()=>hostNet(onMsg,onGone),200);return}}
  if(window.Peer&&!QS.get('local')){const conns=new Map();let tries=0;JOIN=link();NETST='wait';
@@ -434,7 +434,7 @@ let SIG='',SIGT=0;const FREE=['zero','finish','kick','unban','rev','home','menu'
 function sig(){const g=GS.g||{};return[GS.ph,RB.ph,GS.si,GS.r,GS.cur,g.id,g.st,g.qi,g.ti,g.step,g.sc,g.si,g.word,g.song].join('|')}
 const tooSoon=c=>!FREE.includes(c)&&Date.now()-SIGT<800;
 function changed(){const sg=sig();if(sg!==SIG){SIG=sg;SIGT=Date.now()}gsave();render();sync()}
-function onMsg(cid,m){if(!m||typeof m!=='object')return;if(m.t==='wl'){NET.send(cid,{t:'wl',l:welMenu()});return}
+function onMsg(cid,m){if(!m||typeof m!=='object')return;
  if(m.t==='hello'){const id=String(m.pid||'').replace(/[^a-z0-9]/gi,'').slice(0,24),name0=String(m.name||'').trim().slice(0,20)||'Игрок';if(!id)return;let name=name0;for(let k=2;Object.values(GS.players).some(p=>p.pid!==id&&nz(p.name)===nz(name));k++)name=name0+' '+k;
   GS.ban=GS.ban||{};GS.pend=GS.pend||{};if(GS.ban[id]){NET.send(cid,{t:'deny',why:'ban'});return}
   const sec=String(m.sec||'').slice(0,40);
@@ -695,12 +695,12 @@ async function wake(){try{if('wakeLock' in navigator&&!WL&&document.visibilitySt
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&V)wake()});try{PASS=localStorage.getItem('meloman-pass')||''}catch(e){}
 let AVSEL=-1;try{AVSEL=+(localStorage.getItem('meloman-av')??-1)}catch(e){}if(!(AVSEL>=0))AVSEL=Math.random()*17|0;
 let RAWSF=null;let SEX='';try{SEX=localStorage.getItem('meloman-sex')||''}catch(e){}
-let STEP='';let JOINED=false,FRESH=0,DANCE='',WASIN=false;try{DANCE=localStorage.getItem('meloman-dance')||'';WASIN=localStorage.getItem('meloman-joined')===CODE_IN}catch(e){}
+let STEP='';let JOINED=false,FRESH=0,WASIN=false;try{['meloman-dance','meloman-welsong'].forEach(k=>localStorage.removeItem(k));WASIN=localStorage.getItem('meloman-joined')===CODE_IN}catch(e){}
 const setJoined=v=>{JOINED=v;try{v?localStorage.setItem('meloman-joined',CODE_IN):localStorage.removeItem('meloman-joined')}catch(e){}};
 if(QS.get('local')&&QS.get('pid')&&QS.get('name'))JOINED=true;
 setInterval(()=>{if(IS_PHONE&&JOINED&&NAME&&PCON)try{NET.send({t:'hb'})}catch(e){}},3000);
 document.addEventListener('visibilitychange',()=>{if(IS_PHONE&&!document.hidden&&JOINED&&NAME&&PCON)try{NET.send({t:'hb'})}catch(e){}});
-const hello=()=>{if(NAME&&JOINED)NET.send({t:'hello',pid:PID,name:NAME,sx:SEX,dn:DANCE,ws:WSONG,fresh:FRESH,av:AVSEL,pass:PASS,sec:SEC,ph:SELFIE||null})};
+const hello=()=>{if(NAME&&JOINED)NET.send({t:'hello',pid:PID,name:NAME,sx:SEX,fresh:FRESH,av:AVSEL,pass:PASS,sec:SEC,ph:SELFIE||null})};
 function micStart(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){PMSG='Этот браузер не распознаёт речь. Откройте ссылку в Chrome (Android) или Safari (iPhone).';renderPhone();return}
  REC_ON=true;const r=new R();r.lang='ru-RU';r.continuous=true;r.interimResults=true;
  r.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';t=t.trim();if(t){NET.send({t:'sr',txt:t});LAST=t;const h=$('#phHeard');if(h)h.textContent=t}};
@@ -719,7 +719,7 @@ function renderPhone(){const B=$('#phBody');if(!B)return;const me=V&&V.players.f
   const dots=n=>`<div class="steps">${[1,2,3].map(k=>`<i class="${k<=n?'on':''}"></i>`).join('')}<span>Шаг ${n} из 3</span></div>`,msg=PMSG?`<p class="note">${esc(PMSG)}</p>`:'',passF=DENIED&&DENY==='pass'?`<label for="phPass">Пароль</label><input id="phPass" maxlength="20" autocomplete="off" value="${esc(PASS)}" placeholder="Пароль от ведущего">`:'';
   if(STEP==='selfie'){B.innerHTML=`${dots(1)}<h2>Сделайте селфи</h2><p class="note">Ваше лицо будет танцевать на большом экране</p><div class="sfbig">${SELFIE?`<img${isStk(SELFIE)?' class="stk"':''} src="${SELFIE}" alt="Ваше селфи">`:'<span>🤳</span>'}</div><label class="${SELFIE?'':'gold big '}filebtn">📸 ${SFBUSY?'Обрабатываем…':SELFIE?'Переснять':'Сделать селфи'}<input type="file" id="selfieIn" accept="image/*" capture="user" hidden></label>${SELFIE?'<button class="gold big" id="stNext1">Дальше ▶</button>':''}${msg}`;return}
   if(STEP==='info'){B.innerHTML=`${dots(2)}<h2>Как вас зовут?</h2><label for="phName">Имя</label><input id="phName" maxlength="20" autocomplete="nickname" value="${esc(DRAFTN??NAME)}" placeholder="Например, Маша"><label>Пол</label><div class="sexrow"><button class="sexb${SEX==='m'?' on':''}" data-sex="m">👨 Мужчина</button><button class="sexb${SEX==='f'?' on':''}" data-sex="f">👩 Женщина</button></div>${passF}<button class="gold big" id="phGo">Дальше ▶</button><button id="stBack1">← Назад к селфи</button>${msg}`;return}
-  B.innerHTML=`${WASIN?'':dots(3)}<h2>${WASIN?'С возвращением, '+esc(NAME)+'!':'Это ваш персонаж!'}</h2><p class="note">${WASIN?'Вы ещё не в игре. Проверьте персонажа — и заходите.':'Выберите танец и песню, с которыми вы появитесь на экране.'}</p><div class="phdance">${dancerOf({pid:PID,ph:SELFIE,av:AVSEL,name:NAME,sx:SEX}).replace('<div class="dancer',`<div data-mv="${DANCE||'tinh'}" class="dancer`)}</div><div class="dgrid"><button data-dn="" class="${DANCE?'':'on'}">🎲 Любой</button>${VIRAL.map(v=>`<button data-dn="${v[0]}" class="${DANCE===v[0]?'on':''}">${v[1]}</button>`).join('')}</div>${welSelHtml()}${passF}<button class="ok big" id="phConfirm">🎉 Войти в игру</button><div class="grid2"><button id="phPhoto">📸 Другое фото</button><button id="phBack">✏️ Имя и пол</button></div>${msg}`;return}
+  B.innerHTML=`${WASIN?'':dots(3)}<h2>${WASIN?'С возвращением, '+esc(NAME)+'!':'Это ваш персонаж!'}</h2><p class="note">${WASIN?'Вы ещё не в игре. Проверьте персонажа — и заходите.':'Нажмите «Войти в игру» — и смотрите на большой экран: танец для вас выберет игра.'}</p><div class="phdance">${dancerOf({pid:PID,ph:SELFIE,av:AVSEL,name:NAME,sx:SEX}).replace('<div class="dancer',`<div data-mv="sway" class="dancer`)}</div>${passF}<button class="ok big" id="phConfirm">🎉 Войти в игру</button><div class="grid2"><button id="phPhoto">📸 Другое фото</button><button id="phBack">✏️ Имя и пол</button></div>${msg}`;return}
  if(REC_ON&&!(V.song&&V.song.singer===PID&&['ready','sing'].includes(V.ph)))micStop();
  let h='';const ph=V.ph,rb=V.rb;
  const myD=`<div class="phdance sm">${dancerOf({pid:PID,ph:SELFIE,av:AVSEL,name:NAME,sx:SEX})}</div>`;
@@ -757,12 +757,12 @@ function renderPhone(){const B=$('#phBody');if(!B)return;const me=V&&V.players.f
  B.querySelectorAll('[data-keep]').forEach(x=>{const k=x.dataset.keep;if(k in keep){if(x.type==='radio')x.checked=keep[k];else x.value=keep[k]}});if(foc){const f=B.querySelector(`[data-keep="${foc}"]`);if(f)f.focus()}
  const ps=B.querySelector('#padSlot');if(ps)ps.appendChild(pad(ps.dataset.pad,ps.dataset.live==='1'));memo()}
 function phoneInit(){document.body.classList.add('phone');setInterval(()=>{if(PCON&&NAME&&!V&&!DENIED&&!WAITING)hello()},2000);if(QS.get('local'))window.__t={send:d=>NET.send(d)};
- phoneNet(m=>{if(m&&m.t==='dz'){dzRemote(m);return}if(m&&m.t==='wl'){const n=JSON.stringify(m.l||[]);if(n!==JSON.stringify(WLIST)){WLIST=(m.l||[]).slice(0,40);if(!JOINED&&STEP==='confirm'&&document.activeElement?.id!=='welSel')renderPhone()}return}if(m&&m.t==='wait'){WAITING=true;renderPhone();return}if(m&&m.t==='deny'){if(m.why==='pass'){setJoined(false);STEP='confirm'}WAITING=false;DENY=m.why||'pass';DENIED=true;PMSG={pass:PASS?'Неверный пароль — уточните у ведущего':'Для входа нужен пароль — спросите у ведущего',taken:'Этот игрок уже вошёл с другого телефона',kicked:'Ведущий убрал вас из игры',ban:'Вас удалили из игры'}[DENY]||'Вход закрыт';if(DENY==='kicked'){V=null}renderPhone();return}if(m&&m.t==='st'&&m.v){DENIED=false;WAITING=false;wake()}if(m&&m.t==='img'&&typeof m.id==='string'&&typeof m.d==='string'&&m.d.startsWith('data:image/')){IMGC[m.id]=m.d;renderPhone();return}if(m&&m.t==='st'&&m.v){V=m.v;if(RAWSF&&V.players&&V.players.some(p=>p.pid===PID)){NET.send({t:'arch',k:'selfie',d:RAWSF});RAWSF=null}GT_END=V.g&&V.g.tl?Date.now()+V.g.tl:0;const tnow=Date.now();LOCKS={};if(V.rb)for(const [k,ms] of Object.entries(V.rb.lock||{}))LOCKS[k]=tnow+ms;renderPhone()}},on=>{PCON=on;if(on){hello();NET.send({t:'wl'})}renderPhone()});
+ phoneNet(m=>{if(m&&m.t==='dz'){dzRemote(m);return}if(m&&m.t==='wait'){WAITING=true;renderPhone();return}if(m&&m.t==='deny'){if(m.why==='pass'){setJoined(false);STEP='confirm'}WAITING=false;DENY=m.why||'pass';DENIED=true;PMSG={pass:PASS?'Неверный пароль — уточните у ведущего':'Для входа нужен пароль — спросите у ведущего',taken:'Этот игрок уже вошёл с другого телефона',kicked:'Ведущий убрал вас из игры',ban:'Вас удалили из игры'}[DENY]||'Вход закрыт';if(DENY==='kicked'){V=null}renderPhone();return}if(m&&m.t==='st'&&m.v){DENIED=false;WAITING=false;wake()}if(m&&m.t==='img'&&typeof m.id==='string'&&typeof m.d==='string'&&m.d.startsWith('data:image/')){IMGC[m.id]=m.d;renderPhone();return}if(m&&m.t==='st'&&m.v){V=m.v;if(RAWSF&&V.players&&V.players.some(p=>p.pid===PID)){NET.send({t:'arch',k:'selfie',d:RAWSF});RAWSF=null}GT_END=V.g&&V.g.tl?Date.now()+V.g.tl:0;const tnow=Date.now();LOCKS={};if(V.rb)for(const [k,ms] of Object.entries(V.rb.lock||{}))LOCKS[k]=tnow+ms;renderPhone()}},on=>{PCON=on;if(on){hello()}renderPhone()});
  document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='phConfirm'){const pp=$('#phPass');if(pp){PASS=pp.value.trim();try{localStorage.setItem('meloman-pass',PASS)}catch(x){}}DENIED=false;setJoined(true);STEP='';PMSG='';FRESH=1;setTimeout(()=>{FRESH=0},8000);hello();renderPhone();return}
   if(b.id==='phBack'){STEP='info';PMSG='';renderPhone();return}
   if(b.id==='phPhoto'){STEP='selfie';PMSG='';renderPhone();return}
-  if(d.dn!=null){DANCE=d.dn;{const cur=WLIST.find(x=>x.id===WSONG),t=DANCE&&WLIST.find(x=>x.mv===DANCE);if(t)WSONG=t.id;else if(cur&&cur.mv)WSONG='';try{localStorage.setItem('meloman-welsong',WSONG)}catch(x){}}try{localStorage.setItem('meloman-dance',DANCE)}catch(x){}const pp=$('#phPass');if(pp)PASS=pp.value.trim();renderPhone();return}
+
   if(b.id==='stNext1'){STEP='info';PMSG='';renderPhone();return}
   if(b.id==='stBack1'){const n=$('#phName');if(n)DRAFTN=n.value;STEP='selfie';PMSG='';renderPhone();return}
   if(d.sex){SEX=d.sex;try{localStorage.setItem('meloman-sex',SEX)}catch(x){}const n=$('#phName');if(n)DRAFTN=n.value;PMSG='';renderPhone();return}
@@ -1439,7 +1439,7 @@ function dancer(pid,lamp){const p=GS.players[pid];return p?dancerOf(p,lamp):''}
 const WELQ=[];let WELT=0;
 function welcome(pid){if(IS_PHONE)return;WELQ.push(pid);if(!WELT)welNext()}
 function welNext(){const el=$('#welcome');const pid=WELQ.shift();if(!pid||!el){if(el){el.hidden=true;el.innerHTML=''}WELT=0;return}
- const p=GS.players[pid];if(!p){welNext();return}const WPR=welPair(p),WS=WPR.ws;
+ const p=GS.players[pid];if(!p){welNext();return}const WPR=welPair(),WS=WPR.ws;
  const conf=[...Array(46)].map(()=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${PK(['#ffd37a','#8fe3ff','#ff6b7f','#7dffb0','#c9a7ff','#fff'])};animation-delay:${(Math.random()*1.2).toFixed(2)}s;animation-duration:${(2.2+Math.random()*1.6).toFixed(2)}s;transform:rotate(${(Math.random()*360)|0}deg)"></i>`).join('');
  el.innerHTML=`<div class="conf">${conf}</div><div class="wcard"><div class="wtop">Встречайте!</div><div class="dbig">${dancer(pid).replace('<div class="dancer',`<div data-mv="${WPR.mv}" class="dancer`)}</div><div class="wname">${esc(p.name)}</div><div class="wsub">${PK(['уже на танцполе!',p.sx==='f'?'ворвалась в шоу!':'ворвался в шоу!','с нами в эту ночь!','присоединяется к вечеринке!',p.sx==='f'?'готова зажигать!':'готов зажигать!'])}</div><div class="wsong">${esc(welName(WS))}</div></div>`;
  el.hidden=false;el.style.height='';el.style.bottom='';{const R=el.getBoundingClientRect(),vis=innerHeight-Math.max(0,R.top);if(vis>320&&R.height>vis){el.style.bottom='auto';el.style.height=vis+'px'}const wn=el.querySelector('.wname');if(p.name.length>10)wn.style.fontSize=`min(${Math.max(3,8*10/p.name.length).toFixed(1)}vw,${Math.round(1100/p.name.length)}px)`;const H=el.clientHeight||700,db=el.querySelector('.dbig');if(db){let z=Math.max(1.2,Math.min(3.6,(H-Math.min(250,H*.36))/206));const cd=el.querySelector('.wcard');for(let i=0;i<4;i++){db.style.setProperty('--wz',z.toFixed(2));const ov=cd.offsetHeight-(H-28);if(ov<=0||z<=.9)break;z=Math.max(.9,z-ov/200)}db.style.setProperty('--wz',z.toFixed(2))}}WUSE[WS]=(WUSE[WS]||0)+1;try{localStorage.setItem('meloman-wuse',JSON.stringify(WUSE))}catch(e){}welSound(WS).then(len=>{const ms=Math.max(4600,len*1000);WELT=setTimeout(()=>{el.hidden=true;el.innerHTML='';WELT=0;if(WELQ.length)setTimeout(welNext,250)},WELQ.length?5000:ms)});WELT=WELT||1}
@@ -1473,11 +1473,8 @@ const JINC={'cho-lonely':{...JIN.b1,n:'🎵 В ритме Lonely',bpm:96},'cho-t
 const jin=id=>JIN[id]||JINC[id];
 const choOf=n=>{n=String(n||'').normalize('NFC').toLowerCase().replace(/[ìíĩ]/g,'i');return Object.keys(CHO).find(k=>CHO[k].re.test(n))||''};
 /* which song and which dance for this guest */
-const anyDance=()=>PK(VIRAL.map(v=>v[0]).filter(k=>!(CHO[k]&&CHO[k].bpm)));
-function welPair(p){const mv=VIRAL.some(v=>v[0]===p.dn)?p.dn:'',ok=x=>!WMISS.has(x.id),own=S.wel.find(x=>x.id===p.ws&&ok(x));
- if(own)return{ws:own.id,mv:own.mv||mv||anyDance()};if(JIN[p.ws])return{ws:p.ws,mv:mv||anyDance()};
- if(CHO[mv]){const L=S.wel.filter(x=>x.mv===mv&&ok(x));if(L.length)return{ws:PK(L).id,mv};if(CHO[mv].bpm)return{ws:'cho-'+mv,mv}}
- const ws=welPick(),x=S.wel.find(y=>y.id===ws);return{ws,mv:mv||x&&x.mv||anyDance()}}
+const anyDance=()=>{const L=VIRAL.map(v=>v[0]).filter(k=>!(CHO[k]&&CHO[k].bpm));if(!anyDance.bag||!anyDance.bag.length)anyDance.bag=L.slice().sort(()=>Math.random()-.5);const B=anyDance.bag,i=B[0]===welPair.last&&B.length>1?1:0;return B.splice(i,1)[0]};
+function welPair(){const ws=welPick(),x=S.wel.find(y=>y.id===ws),mv=ws.startsWith('cho-')?ws.slice(4):x&&x.mv||anyDance();welPair.last=mv;return{ws,mv}}
 /* song recognition: compares the spectrum with a short print of the place where the dance starts */
 const FPA='0123456789abcdefghijklmnopqrstuvwxyz',FPN=4096,FPH=1024,FPR=44100;let FPW=null;
 function fpFrame(pcm,off){if(!FPW){FPW={h:new Float32Array(FPN),e:Array.from({length:25},(_,i)=>200*Math.pow(2,i/6)*FPN/FPR),c:new Float32Array(FPN/2),s:new Float32Array(FPN/2)};for(let i=0;i<FPN;i++)FPW.h[i]=.5-.5*Math.cos(TAU*i/FPN);for(let i=0;i<FPN/2;i++){FPW.c[i]=Math.cos(TAU*i/FPN);FPW.s[i]=-Math.sin(TAU*i/FPN)}}
@@ -1500,9 +1497,9 @@ async function choSet(x,mv){const f=await choScan(x.id);
  const C=CHO[mv];if(C.len)x.len=C.len;const b=await welBest(x.id,x.len);if(b!=null)x.st=b;const r=dzAnalyze(await urlA(welKey(x.id)));
  if(C.bpm&&r.ok){const w=60/C.bpm;let p=r.per;for(const k of[.5,2])if(Math.abs(Math.log(r.per*k/w))<Math.abs(Math.log(p/w)))p=r.per*k;x.per=Math.abs(p/w-1)<.015?w:p}return'near'}
 if(!IS_PHONE)setTimeout(async()=>{for(const x of S.wel){if(x.mv!=null)continue;const st=x.st,len=x.len,mv=choOf(x.n);if(mv&&!CHO[mv].fp){x.mv=mv;continue}const q=await choSet(x);if(q!=='ok'){x.st=st;x.len=len}}save();if($('#welBox')&&!$('#welBox').contains(document.activeElement))welUi()},2500);
-const welMenu=()=>[...S.wel.filter(x=>!WMISS.has(x.id)).map(x=>({id:x.id,n:'🎵 '+x.n,mv:x.mv||''})),...Object.entries(JIN).map(([id,j])=>({id,n:j.n}))];
+
 /* random song: all own songs in turn; with fewer than three own songs the built-in tunes join in. A new song starts level with the others */
-function welPick(){const O=S.wel.map(x=>x.id).filter(i=>!WMISS.has(i)),L=O.length<3?[...O,...Object.keys(JIN)]:O,K=L.filter(i=>WUSE[i]!=null),lo=K.length?Math.min(...K.map(i=>WUSE[i])):0;for(const i of L)if(WUSE[i]==null)WUSE[i]=Math.max(0,lo-1);const m=Math.min(...L.map(i=>WUSE[i])),C=L.filter(i=>WUSE[i]===m),D=C.filter(i=>i!==welPick.last);return welPick.last=PK(D.length?D:C)}
+function welPick(){const O=S.wel.map(x=>x.id).filter(i=>!WMISS.has(i)),L=O.length<3?[...O,...Object.keys(JIN),...Object.keys(JINC).filter(k=>!S.wel.some(x=>x.mv===k.slice(4)))]:O,K=L.filter(i=>WUSE[i]!=null),lo=K.length?Math.min(...K.map(i=>WUSE[i])):0;for(const i of L)if(WUSE[i]==null)WUSE[i]=Math.max(0,lo-1);const m=Math.min(...L.map(i=>WUSE[i])),C=L.filter(i=>WUSE[i]===m),D=C.filter(i=>i!==welPick.last);return welPick.last=PK(D.length?D:C)}
 const welName=id=>jin(id)?jin(id).n:'🎵 '+((S.wel.find(x=>x.id===id)||{}).n||'');
 function welStop(){if(WELA){try{WELA.pause()}catch(e){}clearInterval(WELA._t);WELA=null}if(WSY){clearTimeout(WSY.tm);const c=ac();try{WSY.g.gain.cancelScheduledValues(c.currentTime);WSY.g.gain.setTargetAtTime(0,c.currentTime,.05)}catch(e){}WSY=null}}
 function jinPlay(id){const j=jin(id),c=ac();if(!j||!c)return 4.6;const per=60/j.bpm,n=j.mel.length,len=n*per/2,t0=c.currentTime+.08,out=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=j.dr==='chip'?6000:3400;
@@ -1520,7 +1517,7 @@ function jinPlay(id){const j=jin(id),c=ac();if(!j||!c)return 4.6;const per=60/j.
 async function welBest(id,len){const u=await urlA(welKey(id));if(!u)return null;const r=dzAnalyze(u);for(let i=0;i<150&&!r.ok&&!r.fail;i++)await new Promise(z=>setTimeout(z,100));if(!r.ok||!r.env)return null;const e=r.env,W=Math.round(len*10),P=40;let b=-1,bi=0;const pre=[0];for(const v of e)pre.push(pre[pre.length-1]+v);const av=(a,z)=>(pre[z]-pre[a])/Math.max(1,z-a);
  for(let i=P;i+W<e.length-30;i++){const v=av(i,i+W)+.45*(av(i,i+20)-av(i-P,i));if(v>b){b=v;bi=i}}if(b<0)return 0;const t=bi/10,k=Math.round((t-r.off)/r.per);return Math.max(0,+(r.off+k*r.per).toFixed(1))}
 function welUi(){const B=$('#welBox');if(!B)return;const row=x=>`<div class="wrow"><input data-wn="${x.id}" maxlength="40" value="${esc(x.n)}" aria-label="Название"><div class="wr2"><label>Начало<input data-wst="${x.id}" value="${tFmt(x.st)}"></label><label>Секунд<input data-wl="${x.id}" type="number" min="4" max="30" value="${x.len}"></label><button data-wt="${x.id}">▶</button><button data-wb="${x.id}" title="Найти самое яркое место">✨</button>${x.mv?`<button data-wj="${x.id}|-1" title="Танец на один счёт раньше">−1</button><button data-wj="${x.id}|1" title="Танец на один счёт позже">+1</button>`:''}<button data-wx="${x.id}" title="Удалить">✕</button><label>Танец<select data-wd="${x.id}"><option value="">любой</option>${Object.entries(CHO).map(([k,c])=>`<option value="${k}"${x.mv===k?' selected':''}>${c.n}</option>`).join('')}</select></label></div><div class="wprev" data-wp="${x.id}"></div><span class="note" data-wm="${x.id}"></span></div>`;
- B.innerHTML=`<p class="note">Загрузите несколько песен. Каждый гость на телефоне сам выберет ту, под которую выйдет на экран.</p><label class="gold filebtn">🎵 Добавить песни<input type="file" id="welF" accept="audio/*" multiple hidden></label><p class="note" id="welN">${S.wel.length?'':'Своих песен пока нет — гости выбирают из встроенных.'}</p>${S.wel.map(row).join('')}${S.wel.length?'<p class="note">✨ — игра сама найдёт самое яркое место песни. «Начало» можно вписать вручную: 0:53.</p>':''}<p class="note">💃 Песни со своим танцем: ${Object.values(CHO).filter(c=>c.fp).map(c=>c.song+' (с '+tFmt(c.at)+')').join('; ')}. Игра узнает их сама и поставит нужную секунду.</p><p class="note">Встроенные мелодии (есть всегда):</p><div class="row">${Object.entries(JIN).map(([id,j])=>`<button data-wt="${id}">▶ ${j.n}</button>`).join('')}</div>`;
+ B.innerHTML=`<p class="note">Загрузите несколько песен. Гости ничего не выбирают: игра сама ставит песни по очереди и подбирает к ним танец.</p><label class="gold filebtn">🎵 Добавить песни<input type="file" id="welF" accept="audio/*" multiple hidden></label><p class="note" id="welN">${S.wel.length?'':'Своих песен пока нет — гости выбирают из встроенных.'}</p>${S.wel.map(row).join('')}${S.wel.length?'<p class="note">✨ — игра сама найдёт самое яркое место песни. «Начало» можно вписать вручную: 0:53.</p>':''}<p class="note">💃 Песни со своим танцем: ${Object.values(CHO).filter(c=>c.fp).map(c=>c.song+' (с '+tFmt(c.at)+')').join('; ')}. Игра узнает их сама и поставит нужную секунду.</p><p class="note">Встроенные мелодии (есть всегда):</p><div class="row">${Object.entries(JIN).map(([id,j])=>`<button data-wt="${id}">▶ ${j.n}</button>`).join('')}</div>`;
  S.wel.forEach(x=>urlA(welKey(x.id)).then(u=>{const m=B.querySelector(`[data-wm="${x.id}"]`);if(m&&!u)m.textContent='⚠️ Файла нет на этом ноутбуке — удалите и загрузите заново'}))}
 if(!IS_PHONE){document.addEventListener('change',async e=>{const d=e.target.dataset||{},g=id=>S.wel.find(x=>x.id===id);
   if(d.wn){const x=g(d.wn);if(x)x.n=e.target.value.trim().slice(0,40)||'Песня';save()}
@@ -1534,9 +1531,7 @@ if(!IS_PHONE){document.addEventListener('change',async e=>{const d=e.target.data
   if(d.wj){const[i,k]=d.wj.split('|'),x=S.wel.find(y=>y.id===i);if(!x)return;const q=dzAnalyze(await urlA(welKey(i))),p=x.per||(q.ok?q.per:.5);x.st=Math.max(0,+(x.st+k*p).toFixed(2));save();$(`[data-wst="${i}"]`).value=tFmt(x.st);if(WELA&&WELA._c)WELA._c.st=x.st}
   if(d.wx){if(!d.sure){d.sure=1;b.textContent='Точно?';setTimeout(()=>{if(b.isConnected){delete d.sure;b.textContent='✕'}},3500);return}welStop();duck(false);S.wel=S.wel.filter(y=>y.id!==d.wx);save();const k=welKey(d.wx),D=await db();if(D)try{D.transaction('a','readwrite').objectStore('a').delete(k)}catch(x){}if(urls[k]){URL.revokeObjectURL(urls[k]);delete urls[k]}welUi()}})}
 /* phone: ask the host for the list before joining */
-let WLIST=[],WSONG='';if(IS_PHONE){try{WSONG=localStorage.getItem('meloman-welsong')||''}catch(e){}setInterval(()=>{if(PCON&&!JOINED)NET.send({t:'wl'})},4000);
- document.addEventListener('change',e=>{if(e.target.id==='welSel'){WSONG=e.target.value;const t=WLIST.find(x=>x.id===WSONG);if(t&&t.mv)DANCE=t.mv;else if(!t&&CHO[DANCE])DANCE='';try{localStorage.setItem('meloman-welsong',WSONG);localStorage.setItem('meloman-dance',DANCE)}catch(x){}if(!t||t.mv){const pp=$('#phPass');if(pp)PASS=pp.value.trim();renderPhone()}}})}
-const welSelHtml=()=>WLIST.length?`<label for="welSel">Песня для вашего выхода</label><select id="welSel"><option value="">🎲 Случайная</option>${WLIST.map(x=>`<option value="${esc(x.id)}"${x.id===WSONG?' selected':''}>${esc(x.n)}</option>`).join('')}</select>${(()=>{const t=WLIST.find(x=>x.id===WSONG);return t&&t.mv?'<p class="note">💡 У этой песни свой танец — они включатся вместе.</p>':''})()}`:'';
+
 
 /* background music */
 const BG={unlocked:false,mode:null,gain:null,timer:0,step:0,next:0,el:null,url:null};
