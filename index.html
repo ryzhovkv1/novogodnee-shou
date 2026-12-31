@@ -434,7 +434,7 @@ async function relayPhone(k,onMsg,onS){if(!k||!window.WebSocket||!(window.crypto
 function hostNet(onMsg,onGone){let code;try{code=localStorage.getItem('meloman-code')}catch(e){}
  if(!code){code=Math.random().toString(36).slice(2,8);try{localStorage.setItem('meloman-code',code)}catch(e){}}
  let key='';try{key=localStorage.getItem('meloman-key')||''}catch(e){}if(!/^[a-z0-9]{16}$/.test(key)){key=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>(x%36).toString(36)).join('');try{localStorage.setItem('meloman-key',key)}catch(e){}}
- const link=()=>location.origin+location.pathname+'?join='+code+'&k='+key+(QS.get('relay')?'&relay=1':'')+'&v=12311517';
+ const link=()=>location.origin+location.pathname+'?join='+code+'&k='+key+(QS.get('relay')?'&relay=1':'')+'&v=12311707';
  if(!JOIN)JOIN=link()+(QS.get('local')?'&local=1':'');
  if(!QS.get('local'))relayHost(key,onMsg);
  if(!window.Peer&&!QS.get('local')&&!QS.get('relay')&&!hostNet.waited){hostNet.w=(hostNet.w||0)+1;if(hostNet.w<40){setTimeout(()=>hostNet(onMsg,onGone),200);return}}
@@ -1698,7 +1698,7 @@ let KSP=[];/* photos of the current kiss time: {u,who} */
 function ksMusicStop(){clearTimeout(KSL);KSL=0;if(KSA){const a=KSA;KSA=null;clearInterval(a._t);a.pause()}if(WSY)welStop();duck(false)}
 async function ksMusic(sec){ksMusicStop();const end=Date.now()+sec*1000,u=await urlA('wel-kiss');if(!u){const loop=()=>{const left=(end-Date.now())/1000;if(left<3)return;const n=jinPlay('kiss');KSL=setTimeout(loop,Math.max(500,n*1000-60))};loop();return}
  const a=new Audio(u);KSA=a;a.volume=0;duck(true);const go=()=>{if(KSA!==a)return;try{a.currentTime=+S.kSt||0}catch(e){}a.play().catch(()=>{});const t0=Date.now();a._t=setInterval(()=>{const l=(end-Date.now())/1000;try{a.volume=Math.max(0,Math.min(1,(Date.now()-t0)/600,l/2.5))}catch(e){}if(l<=0&&KSA===a)ksMusicStop()},60)};if(a.readyState>=1)go();else a.addEventListener('loadedmetadata',go,{once:true})}
-function ksStart(back){if(GS.ph==='kiss')return;leaveGame();KSP.forEach(x=>URL.revokeObjectURL(x.u));KSP=[];GS.ks={st:'count',back:back||'',end:Date.now()+12000,n:0};GS.ph='kiss';KT.say=0;ac();KT.next=0;ktSave();ding()}
+function ksStart(back){if(GS.ph==='kiss')return;leaveGame();KSP.forEach(x=>URL.revokeObjectURL(x.u));KSP=[];GS.ks={st:'count',back:back||'',end:Date.now()+12000,n:0};GS.ph='kiss';KT.say=0;ac();ksMusic(12+ksLen());KT.next=0;ktSave();ding()}
 function ksEnd(){ksMusicStop();const b=GS.ks&&GS.ks.back,kt=GS.ks&&GS.ks.kt;GS.ks=null;GS.ph='menu';if(b&&GS.sv&&GS.sv[b])resumeGame(b);KT.n=(KT.n||0)+1;const r=+(S.kRep??60);KT.next=r?Date.now()+r*60000:-1;if(kt)KT=JSON.parse(kt);ktSave()}
 /* a good moment to interrupt: nobody sings, no question is on the clock */
 const ksFree=()=>{const p=GS.ph,g=GS.g;return['menu','gend','final','rules','grules','singer'].includes(p)||(p==='rebus'&&RB.ph==='idle')||(p==='g'&&g&&!g.tEnd&&['res','reveal','between','end','show'].includes(g.st))};
@@ -1710,7 +1710,7 @@ function ksTick(){if(IS_PHONE||!GS)return;const now=Date.now(),k=GS.ks;
   if(KT.next>0&&now>KT.next&&onP().length>=2&&$('#welcome').hidden&&!(SM.on)){if(ksFree()){const id=GS.ph==='g'?GS.g.id:['singer','rebus'].includes(GS.ph)?'mel':'';ksStart(id);changed()}else if(!KT.say){KT.say=1;ktSave();smShow({k:'kiss'})}}
   return}
  if(!k){GS.ph='menu';changed();return}KT.say=0;
- if(k.st==='count'&&now>k.end){k.st='kiss';k.end=now+ksLen()*1000;ksMusic(ksLen());changed()}
+ if(k.st==='count'&&now>k.end){k.st='kiss';k.end=now+ksLen()*1000;if(!KSA&&!KSL)ksMusic(ksLen());changed()}
  else if(k.st==='kiss'&&now>k.end){k.st='done';k.end=now+25000;changed()}
  else if(k.st==='done'&&now>k.end){ksEnd();changed()}
  const n=$('#ksN');if(n){const t=String(Math.max(0,Math.ceil((k.end-now)/1000)));if(n.textContent!==t)n.textContent=t}const b=$('#ksB');if(b&&k.st==='kiss')b.style.width=Math.max(0,100*(k.end-now)/ksLen()/1000)+'%'}
